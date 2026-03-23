@@ -65,6 +65,8 @@ function initializePortfolio() {
     setupCounterAnimations();
     setupIntersectionObserver();
     setupPageTransitions();
+    setupThemeToggle();
+    setupContactForm();
     handleInitialRoute();
 }
 
@@ -110,6 +112,12 @@ function setupNavigation() {
     // Smooth scroll for nav links
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
+            if (navMenu) {
+                navMenu.classList.remove('active');
+            }
+            if (menuToggle) {
+                menuToggle.classList.remove('active');
+            }
             e.preventDefault();
             const targetId = link.getAttribute('href');
             
@@ -136,12 +144,60 @@ function setupNavigation() {
     // Mobile menu toggle
     const menuToggle = document.querySelector('.menu-toggle');
     const navMenu = document.querySelector('.nav-menu');
-    
-    if (menuToggle) {
-        menuToggle.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            menuToggle.classList.toggle('active');
+
+    if (menuToggle && navMenu) {
+
+        // Toggle menu on burger click
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = navMenu.classList.contains('active');
+
+            if (isOpen) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
         });
+
+        // Close menu when a nav link is clicked
+        navMenu.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                closeMenu();
+            });
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const isOpen = navMenu.classList.contains('active');
+            if (!isOpen) return;
+            const clickedInsideMenu   = navMenu.contains(e.target);
+            const clickedToggle       = menuToggle.contains(e.target);
+            const clickedThemeToggle  = document.getElementById(
+                'theme-toggle'
+            )?.contains(e.target);
+            if (!clickedInsideMenu && !clickedToggle && !clickedThemeToggle) {
+                closeMenu();
+            }
+        });
+
+        // Close menu on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMenu();
+        });
+    }
+
+    function openMenu() {
+        navMenu.classList.add('active');
+        menuToggle.classList.add('active');
+        // Prevent body scroll when menu is open
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+        navMenu.classList.remove('active');
+        menuToggle.classList.remove('active');
+        // Restore body scroll
+        document.body.style.overflow = '';
     }
 }
 
@@ -184,7 +240,7 @@ function setupScrollEffects() {
 // ==========================================================================
 function setupMemberCards() {
     const memberCards = document.querySelectorAll('.member-card');
-    
+
     memberCards.forEach(card => {
         // Click to navigate
         card.addEventListener('click', () => {
@@ -193,101 +249,106 @@ function setupMemberCards() {
                 showMemberPage(memberId);
             }
         });
-        
-        // 3D tilt effect on mouse move
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            const rotateX = (y - centerY) / 20;
-            const rotateY = (centerX - x) / 20;
-            
-            card.style.transform = `
-                translateY(-16px) 
-                scale(1.02) 
-                perspective(1000px) 
-                rotateX(${rotateX}deg) 
-                rotateY(${rotateY}deg)
-            `;
-            
-            // Update gradient position based on mouse
-            const xPercent = (x / rect.width) * 100;
-            const yPercent = (y / rect.height) * 100;
-            
-            card.style.setProperty('--mouse-x', `${xPercent}%`);
-            card.style.setProperty('--mouse-y', `${yPercent}%`);
-        });
-        
-        // Reset on mouse leave
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-        });
-        
-        // Sparkle effect on hover
+
+        // Simple hover effect (no 3D tilt or sparkles)
         card.addEventListener('mouseenter', () => {
-            createSparkles(card);
+            // Simple console log instead of sparkles
+            console.log('Hovering over member card');
         });
     });
 }
 
-// Create sparkle particles effect
-function createSparkles(card) {
-    const sparkleCount = 8;
-    
-    for (let i = 0; i < sparkleCount; i++) {
-        const sparkle = document.createElement('div');
-        sparkle.className = 'sparkle';
-        
-        const size = Math.random() * 4 + 2;
-        const x = Math.random() * 100;
-        const y = Math.random() * 100;
-        const delay = Math.random() * 0.5;
-        const duration = Math.random() * 1 + 0.5;
-        
-        sparkle.style.cssText = `
-            position: absolute;
-            width: ${size}px;
-            height: ${size}px;
-            background: ${Math.random() > 0.5 ? '#2563eb' : '#8b5cf6'};
-            border-radius: 50%;
-            left: ${x}%;
-            top: ${y}%;
-            pointer-events: none;
-            z-index: 10;
-            animation: sparkleFloat ${duration}s ease-out ${delay}s forwards;
-            opacity: 0;
-        `;
-        
-        card.appendChild(sparkle);
-        
-        setTimeout(() => {
-            sparkle.remove();
-        }, (duration + delay) * 1000 + 100);
+// ==========================================================================
+// Theme Toggle Functionality
+// ==========================================================================
+function setupThemeToggle() {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (!themeToggle) return;
+    const body = document.body;
+
+    // Apply saved theme on load
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        body.classList.add('light-mode');
+    }
+    updateThemeIcon(); // set correct icon on load
+    lucide.createIcons(); // render it immediately
+
+    themeToggle.addEventListener('click', () => {
+        body.classList.toggle('light-mode');
+        const isLight = body.classList.contains('light-mode');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        updateThemeIcon();
+        lucide.createIcons(); // re-render after DOM change
+    });
+
+    function updateThemeIcon() {
+        const icon = themeToggle.querySelector('i');
+        if (!icon) return;
+        const isLight = body.classList.contains('light-mode');
+        // In light mode show moon (to go dark), in dark mode show sun
+        icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
     }
 }
 
-// Add sparkle animation to CSS
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes sparkleFloat {
-        0% {
-            opacity: 0;
-            transform: translateY(0) scale(0);
+function setupContactForm() {
+    const submitBtn = document.getElementById('contact-submit');
+    if (!submitBtn) return;
+
+    submitBtn.addEventListener('click', () => {
+        const name = document.getElementById('contact-name').value.trim();
+        const email = document.getElementById('contact-email').value.trim();
+        const subject = document.getElementById('contact-subject').value.trim();
+        const message = document.getElementById('contact-message').value.trim();
+
+        // Basic validation
+        if (!name || !email || !message) {
+            ['contact-name','contact-email','contact-message'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el.value.trim()) {
+                    el.style.borderColor = '#ef4444';
+                    el.addEventListener('input', () => {
+                        el.style.borderColor = '';
+                    }, { once: true });
+                }
+            });
+            return;
         }
-        50% {
-            opacity: 1;
+
+        // Build mailto link and open it
+        const teamEmail = 'teaminnovation225@gmail.com';
+        const mailSubject = encodeURIComponent(
+            subject || `Message de ${name} via Portfolio`
+        );
+        const mailBody = encodeURIComponent(
+            `Nom: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+        );
+        const mailtoLink =
+            `mailto:${teamEmail}?subject=${mailSubject}&body=${mailBody}`;
+
+        window.location.href = mailtoLink;
+
+        // Show success message
+        const successEl = document.getElementById('form-success');
+        if (successEl) {
+            successEl.style.display = 'flex';
+            lucide.createIcons();
         }
-        100% {
-            opacity: 0;
-            transform: translateY(-30px) scale(1);
-        }
-    }
-`;
-document.head.appendChild(style);
+
+        // Reset form
+        document.getElementById('contact-name').value = '';
+        document.getElementById('contact-email').value = '';
+        document.getElementById('contact-subject').value = '';
+        document.getElementById('contact-message').value = '';
+
+        // Hide success after 5 seconds
+        setTimeout(() => {
+            if (successEl) {
+                successEl.style.display = 'none';
+            }
+        }, 5000);
+    });
+}
 
 function showHomePage() {
     // Hide all member pages

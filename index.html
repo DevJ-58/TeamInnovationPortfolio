@@ -9,7 +9,7 @@
     <!-- Google Fonts - Professional Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -31,6 +31,9 @@
                 <li><a href="#projects" class="nav-link" data-nav="projects">Projets</a></li>
                 <li><a href="#about" class="nav-link" data-nav="about">À propos</a></li>
             </ul>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                <i data-lucide="moon"></i>
+            </button>
             <button class="menu-toggle" aria-label="Menu">
                 <span></span>
                 <span></span>
@@ -76,7 +79,7 @@
                             <i data-lucide="users"></i>
                         </div>
                         <div class="stat-info">
-                            <span class="stat-number">4</span>
+                            <span class="stat-number">5</span>
                             <span class="stat-label">Membres</span>
                         </div>
                     </div>
@@ -232,6 +235,34 @@
                             </div>
                         </div>
                     </article>
+
+                    <!-- Member 5 -->
+                    <article class="member-card" data-member="member5">
+                        <div class="member-image">
+                            <img src="lasme.jpeg" alt="Lasme Yeble Samuela" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Lasme Yeble Samuela</h3>
+                            <p class="member-role">
+                                <i data-lucide="layout"></i>
+                                Développeuse Front-end & Base de données
+                            </p>
+                            <p class="member-bio">
+                                Étudiante en génie logiciel, curieuse et audacieuse, passionnée par le front-end et les bases de données.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">HTML/CSS</span>
+                                <span class="skill-tag">JavaScript</span>
+                                <span class="skill-tag">MySQL</span>
+                            </div>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -265,7 +296,7 @@
                             </div>
                             <div class="detail-item">
                                 <i data-lucide="users"></i>
-                                <span>4 développeurs</span>
+                                <span>5 développeurs</span>
                             </div>
                             <div class="detail-item">
                                 <i data-lucide="award"></i>
@@ -365,17 +396,108 @@
         </section>
 
         <!-- CTA Section -->
-        <section class="cta-section">
+        <section class="cta-section section" id="contact">
             <div class="container">
-                <div class="cta-content">
-                    <h2 class="cta-title">Prêts à innover ensemble ?</h2>
-                    <p class="cta-description">
-                        Contactez-nous pour collaborer sur votre prochain projet ou hackathon
-                    </p>
-                    <a href="#team" class="btn btn-primary btn-large">
-                        <span>Contacter l'équipe</span>
-                        <i data-lucide="send"></i>
-                    </a>
+                <div class="cta-grid">
+                    <!-- Left: text -->
+                    <div class="cta-text">
+                        <span class="section-badge">
+                            <i data-lucide="send"></i>
+                            Contact
+                        </span>
+                        <h2 class="cta-title">Prêts à innover ensemble ?</h2>
+                        <p class="cta-description">
+                            Contactez-nous pour collaborer sur votre prochain 
+                            projet ou hackathon. Nous répondons sous 24h.
+                        </p>
+                        <div class="cta-info-items">
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="mail"></i>
+                                </div>
+                                <span>teaminnovation225@gmail.com</span>
+                            </div>
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="map-pin"></i>
+                                </div>
+                                <span>Yamoussoukro, Côte d'Ivoire</span>
+                            </div>
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="code-2"></i>
+                                </div>
+                                <span>Disponibles pour hackathons & projets</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: form -->
+                    <div class="cta-form-wrapper">
+                        <div class="contact-form-card">
+                            <div id="form-success" class="form-success" 
+                                 style="display:none;">
+                                <i data-lucide="check-circle"></i>
+                                <p>Message envoyé avec succès ! 
+                                   Nous vous répondrons sous 24h.</p>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-name">
+                                    Nom complet
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="contact-name" 
+                                    class="form-input" 
+                                    placeholder="Votre nom"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-email">
+                                    Email
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="contact-email" 
+                                    class="form-input" 
+                                    placeholder="votre@email.com"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-subject">
+                                    Sujet
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="contact-subject" 
+                                    class="form-input" 
+                                    placeholder="Collaboration / Hackathon / Projet..."
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-message">
+                                    Message
+                                </label>
+                                <textarea 
+                                    id="contact-message" 
+                                    class="form-input form-textarea" 
+                                    placeholder="Décrivez votre projet ou votre idée..."
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                            <button 
+                                id="contact-submit" 
+                                class="btn btn-primary btn-full"
+                                type="button"
+                            >
+                                <span>Envoyer le message</span>
+                                <i data-lucide="send"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -908,6 +1030,132 @@
         </div>
     </div>
 
+    <!-- Member 5 Page -->
+    <div id="member5-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="lasme.jpeg" alt="Lasme Yeble Samuela">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">Lasme Yeble Samuela</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="layout"></i>
+                            Développeuse Front-end & Base de données
+                        </p>
+                        <blockquote class="member-quote">
+                            "Le génie logiciel est pour moi une équation : logique + créativité = solutions innovantes."
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="https://lysdev-portfolio.netlify.app" target="_blank" class="btn btn-primary">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/LASME-YEBLE" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/samuela-lasme-5b91763b9" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:lasmesamuela09@gmail.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Étudiante en informatique, option génie logiciel, curieuse et audacieuse. Je m'efforce continuellement d'améliorer mes compétences afin de concevoir des solutions performantes et innovantes. Je conçois des applications web et explore l'intelligence artificielle avec un objectif clair : créer des outils utiles, performants et accessibles à tous.
+                        </p>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Front-end</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">HTML</span>
+                                    <span class="skill-badge">CSS</span>
+                                    <span class="skill-badge">JavaScript</span>
+                                </div>
+                            </div>
+                            <div class="skill-category">
+                                <h4>Base de données</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">PHP</span>
+                                    <span class="skill-badge">MySQL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="pen-tool"></i>
+                                <span>Figma</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Front-end & Base de données</h3>
+                                <p>Contribution au développement front-end et à la gestion de la base de données pour l'assistant médical IA SanteAI.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
@@ -931,7 +1179,7 @@
                 <div class="footer-contact">
                     <h4>Contact</h4>
                     <p>Intéressé par une collaboration ?</p>
-                    <a href="#team" class="footer-cta">Contactez-nous</a>
+                    <a href="mailto:teaminnovation225@gmail.com" class="footer-cta">Contactez-nous</a>
                 </div>
             </div>
             <div class="footer-bottom">
