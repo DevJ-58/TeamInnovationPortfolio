@@ -242,6 +242,17 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
+    background-image: url('BgHrroBlack.PNG');
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+    opacity: 0.6;
+    z-index: 0;
+}
+
+body.light-mode .hero-background {
+    background-image: url('bgHerroWhite.PNG');
+    opacity: 1;
 }
 
 .grid-pattern {
@@ -254,7 +265,7 @@ body {
         linear-gradient(rgba(41,121,255,0.3) 1px, transparent 1px),
         linear-gradient(90deg, rgba(41,121,255,0.3) 1px, transparent 1px);
     background-size: 50px 50px;
-    opacity: 0.04;
+    opacity: 0.02;
 }
 
 .gradient-orb {
@@ -833,6 +844,14 @@ body {
 @media (max-width: 768px) {
     .about-values {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-background {
+        background-position: center right;
+        background-size: cover;
+        opacity: 0.35;
     }
 }
 
