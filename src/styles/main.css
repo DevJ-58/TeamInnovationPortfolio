@@ -468,7 +468,7 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 .foot__n { font-family: var(--font-display); font-weight: 700; color: var(--accent); margin-right: 0.6rem; font-size: 0.85em; }
 .foot__word {
   margin: 10vh 0 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.065em; line-height: 0.78;
-  font-size: 15.2vw; white-space: nowrap; color: var(--fg); translate: -0.04em 0;
+  font-size: 12.9vw; white-space: nowrap; color: var(--fg); translate: -0.04em 0;
 }
 .foot__legal { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 1.4rem 0 6rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
 [data-world='victoire'] .foot__n, [data-world='victoire'] .foot__tag em { color: var(--pierre); }
@@ -512,3 +512,7 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 @media (prefers-reduced-motion: reduce) {
   .badge__ring, .cue__line::after { animation: none; }
 }
+
+/* Fond vivant des mondes */
+.world-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+.dim { z-index: 1; }

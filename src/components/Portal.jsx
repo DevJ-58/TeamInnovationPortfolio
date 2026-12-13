@@ -34,7 +34,7 @@ export default function Portal() {
   useEffect(() => {
     setPortalHandler(async (to, { x, y, title, covered = false, land } = {}) => {
       if (busy.current) return;
-      if (to === location.pathname) { getLenis()?.scrollTo(0, { duration: 1.4 }); return; }
+      if (to === location.pathname + location.hash) { getLenis()?.scrollTo(0, { duration: 1.4 }); return; }
       const d = dimensionOf(to);
       const el = ref.current;
       busy.current = true; setPortalBusy(true);
@@ -72,7 +72,12 @@ export default function Portal() {
       await pageReady(d.id, old);
       ScrollTrigger.refresh();
       const lenis = getLenis();
-      if (land === 'end') {
+      const hash = to.split('#')[1];
+      const target = hash && document.getElementById(hash);
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY;
+        lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
+      } else if (land === 'end') {
         // on revient juste avant la porte : le pied de page du monde précédent
         const foot = document.querySelector('.foot');
         const yEnd = foot ? foot.getBoundingClientRect().top + window.scrollY - innerHeight * 0.25 : document.documentElement.scrollHeight;

@@ -11,6 +11,7 @@ export const dimensions = [
 export const portals = dimensions.slice(1);
 
 export function dimensionOf(pathname) {
+  pathname = pathname.split('#')[0];
   if (pathname.startsWith('/equipe')) return dimensions[1];
   return dimensions.find((d) => d.path === pathname) || dimensions[0];
 }

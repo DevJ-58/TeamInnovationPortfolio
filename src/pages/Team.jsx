@@ -5,6 +5,7 @@ import { team } from '../data/team';
 import { photo } from '../data/photos';
 import PortalLink from '../components/PortalLink';
 import Next from '../components/Next';
+import WorldBg from '../components/WorldBg';
 import '../styles/team.css';
 
 const N = team.length;
@@ -57,6 +58,8 @@ export default function Team() {
   const m = team[active];
 
   return (
+    <>
+    <WorldBg kind="network" />
     <main className="dim dim--team" ref={root} data-dim="equipe">
       <header className="dim-head team-head">
         <p className="dim-head__coord">Dimension 01 / 05<br />L'équipe · 5 membres</p>
@@ -132,5 +135,6 @@ export default function Team() {
 
       <Next from="equipe" />
     </main>
+    </>
   );
 }

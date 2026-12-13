@@ -84,3 +84,12 @@
   .split__word { font-size: 24vw; }
   .halves { width: 90px; }
 }
+.room__meta div:last-child { grid-column: 1 / -1; }
+.room__meta dd.room__proj { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; color: var(--accent); }
+.room--vibeathon .room__meta dd.room__proj { color: inherit; }
+@media (max-width: 900px) {
+  .room__meta { display: grid; grid-template-columns: 1fr; }
+  .room__meta div:not(:last-child) { display: none; }
+  .room__meta div:last-child { padding: 0.5rem 0 0; }
+  .room__meta dd.room__proj { font-size: 1.2rem; }
+}

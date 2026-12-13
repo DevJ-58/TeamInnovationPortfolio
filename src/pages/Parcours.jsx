@@ -4,15 +4,16 @@ import { useEnter } from '../lib/useEnter';
 import { hackathons } from '../data/hackathons';
 import { DOTS, ROUTES, ABIDJAN, VIEW } from '../lib/africa';
 import Next from '../components/Next';
+import WorldBg from '../components/WorldBg';
 import '../styles/parcours.css';
 
 const [abihack, vibeathon, clapay] = hackathons;
 const BARS = Array.from({ length: 44 }, (_, i) => i);
 const CODE = [
-  ['// prompt', 'Construis une app qui écoute la ville'],
-  ['const', 'idee = await ia.propose(probleme);'],
-  ['if', '(idee.utile) equipe.code(idee);'],
-  ['git', 'commit -m "on y va, ensemble"'],
+  ['// prompt', "Une app qui écoute le moteur d'une voiture"],
+  ['const', 'son = await micro.ecoute(15);'],
+  ['const', 'diag = modele.analyse(son);'],
+  ['if', "(diag.anomalie) alerte('À vérifier');"],
   ['npm', 'run demo'],
 ];
 
@@ -23,6 +24,7 @@ function Meta({ h }) {
       <div><dt>Lieu</dt><dd>{h.place}</dd></div>
       <div><dt>Format</dt><dd>{h.kind}</dd></div>
       <div><dt>Contexte</dt><dd>{h.by}</dd></div>
+      <div><dt>Notre projet</dt><dd className="room__proj">{h.project}</dd></div>
     </dl>
   );
 }
@@ -66,6 +68,8 @@ export default function Parcours() {
   }, { scope: root });
 
   return (
+    <>
+    <WorldBg kind="terrain" />
     <main className="dim dim--parcours" ref={root} data-dim="parcours">
       <header className="dim-head parcours-head">
         <p className="dim-head__coord">Dimension 02 / 05<br />Le parcours · 3 terrains</p>
@@ -153,5 +157,6 @@ export default function Parcours() {
 
       <Next from="parcours" kicker="Et puis, un 12 décembre…" />
     </main>
+    </>
   );
 }

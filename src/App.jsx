@@ -15,14 +15,14 @@ const load = {
   member: () => import('./pages/Member'),
   parcours: () => import('./pages/Parcours'),
   victoire: () => import('./pages/Victoire'),
-  projet: () => import('./pages/Projet'),
+  projets: () => import('./pages/Projets'),
   contact: () => import('./pages/Contact'),
 };
 const Team = lazy(load.team);
 const Member = lazy(load.member);
 const Parcours = lazy(load.parcours);
 const Victoire = lazy(load.victoire);
-const Projet = lazy(load.projet);
+const Projets = lazy(load.projets);
 const Contact = lazy(load.contact);
 
 export default function App() {
@@ -56,7 +56,7 @@ export default function App() {
           <Route path="/equipe/:id" element={<Member />} />
           <Route path="/parcours" element={<Parcours />} />
           <Route path="/victoire" element={<Victoire />} />
-          <Route path="/projets" element={<Projet />} />
+          <Route path="/projets" element={<Projets />} />
           <Route path="/projet" element={<Navigate to="/projets" replace />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Home />} />

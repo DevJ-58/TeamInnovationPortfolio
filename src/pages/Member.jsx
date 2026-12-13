@@ -5,6 +5,7 @@ import { useEnter } from '../lib/useEnter';
 import { team, getMember, indexOf } from '../data/team';
 import { photo } from '../data/photos';
 import Next from '../components/Next';
+import WorldBg from '../components/WorldBg';
 import PortalLink from '../components/PortalLink';
 import { dimensions } from '../data/dimensions';
 
@@ -57,6 +58,8 @@ function Member({ id }) {
   const quoteWords = m.quote.split(' ');
 
   return (
+    <>
+    <WorldBg kind="network" />
     <main className="dim dim--member" ref={root} data-dim="equipe">
       <header className="dim-head me-head">
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
@@ -117,5 +120,6 @@ function Member({ id }) {
 
       <Next to={next ? { path: `/equipe/${next.id}`, num: `0${i + 2}`, name: next.first, glyph: 'orbit' } : dimensionAfterTeam} kicker={next ? 'Membre suivant' : "Fin de l'équipe · on reprend la route"} />
     </main>
+    </>
   );
 }

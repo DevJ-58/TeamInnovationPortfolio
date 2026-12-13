@@ -18,6 +18,7 @@ export default function Gate({ to, num, name, glyph, kicker = 'Continuez à desc
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: root.current, start: 'top top', end: '+=160%', pin: true, scrub: 0.4,
+        refreshPriority: -10, // calculée après les sections épinglées de la page (créées après elle)
         onUpdate: (s) => {
           if (s.progress < 0.6) fired = false;
           if (!fired && s.direction > 0 && s.progress > 0.94 && !portalBusy()) {

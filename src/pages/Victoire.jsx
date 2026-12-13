@@ -1,20 +1,10 @@
-import { useRef, useState } from 'react';
-import { gsap, useGSAP, reduceMotion } from '../lib/gsap';
+import { useEffect, useRef, useState } from 'react';
+import { gsap, ScrollTrigger, useGSAP, reduceMotion } from '../lib/gsap';
 import { useEnter } from '../lib/useEnter';
 import Next from '../components/Next';
+import PortalLink from '../components/PortalLink';
 import '../styles/victoire.css';
 
-// Rayons de la gloire : des traits, jamais de dégradé
-const RAYS = Array.from({ length: 40 }, (_, i) => i * 9);
-// Lauriers : des feuilles posées le long d'un arc
-const leaves = (side) => Array.from({ length: 9 }, (_, i) => {
-  const a = ((side < 0 ? 200 - i * 16 : -20 + i * 16) * Math.PI) / 180;
-  const r = 232;
-  const x = 300 + Math.cos(a) * r, y = 300 + Math.sin(a) * r;
-  const rot = (a * 180) / Math.PI + (side < 0 ? -90 + 28 : 90 - 28);
-  return { x, y, rot, s: 1 - i * 0.045 };
-});
-const LAUREL = [...leaves(-1), ...leaves(1)];
 const HOURS = [
   [0, 'Le sujet est dévoilé', 'Secret jusqu\'au top départ.'],
   [3, "L'idée tient debout", 'On tranche vite, on se répartit le trait.'],
@@ -30,20 +20,32 @@ export default function Victoire() {
   const root = useRef(null);
   const [hour, setHour] = useState(0);
   const timeRef = useRef(null);
+  const stage = useRef(null);
+  const trophy = useRef(null);
+
+  // Le trophée en 3D : chargé à part, arrêté quand l'en-tête sort de l'écran
+  useEffect(() => {
+    let alive = true, io, move;
+    import('../lib/trophy').then(({ Trophy }) => {
+      if (!alive || !stage.current) return;
+      const t = (trophy.current = new Trophy(stage.current));
+      if (reduceMotion()) { t.rise = t.reveal = 1; t.frame(); return; }
+      io = new IntersectionObserver(([e]) => (e.isIntersecting ? t.start() : t.stop()));
+      io.observe(stage.current);
+      move = (e) => t.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+      addEventListener('pointermove', move, { passive: true });
+    });
+    return () => { alive = false; io?.disconnect(); move && removeEventListener('pointermove', move); trophy.current?.dispose(); trophy.current = null; };
+  }, []);
 
   useEnter(root, (tl) => {
-    tl.from('.glory__ray', { scaleY: 0, transformOrigin: '50% 100%', stagger: { each: 0.015, from: 'center' }, duration: 1.2, ease: 'expo.out' }, 0)
-      .from('.medal', { y: -window.innerHeight, rotate: -25, duration: 1.4, ease: 'bounce.out' }, 0.2)
-      .from('.laurel__leaf', { scale: 0, opacity: 0, transformOrigin: '50% 50%', stagger: 0.04, duration: 0.6, ease: 'back.out(2.5)' }, 0.9)
-      .from('.medal__stroke', { strokeDashoffset: 1, duration: 1.2, ease: 'power3.inOut' }, 0.9)
-      .from('.medal__dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(4)' }, 1.8)
-      .from('.vic-head__date > *', { opacity: 0, y: 20, stagger: 0.08, duration: 0.8 }, 1.1);
+    tl.from('.vic-stage', { opacity: 0, scale: 0.9, duration: 1.6 }, 0)
+      .from('.vic-head__date > *', { opacity: 0, y: 20, stagger: 0.08, duration: 0.8 }, 0.8);
   });
 
   useGSAP(() => {
     if (reduceMotion()) { setHour(24); timeRef.current.textContent = '24:00'; return; }
-    gsap.fromTo('.glory', { rotate: 0 }, { rotate: 40, ease: 'none', scrollTrigger: { trigger: '.vic-head', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.fromTo('.medal', { y: 0 }, { y: -80, ease: 'none', scrollTrigger: { trigger: '.vic-head', start: 'top top', end: 'bottom top', scrub: true } });
+    ScrollTrigger.create({ trigger: '.vic-head', start: 'top top', end: 'bottom top', onUpdate: (st) => trophy.current?.setScroll(st.progress) });
 
     // Les 24 heures : l'horloge avance avec le défilement
     const clock = { h: 0 };
@@ -79,25 +81,7 @@ export default function Victoire() {
     <main className="dim dim--victoire" ref={root} data-dim="victoire">
       <header className="dim-head vic-head">
         <p className="dim-head__coord">Dimension 03 / 05<br />La victoire · Aduti Hackathon</p>
-        <svg className="glory" viewBox="0 0 1000 1000" aria-hidden="true">
-          {RAYS.map((r, i) => <rect key={r} className={`glory__ray${i % 2 ? ' is-thin' : ''}`} x={i % 2 ? 498.5 : 496} y="0" width={i % 2 ? 3 : 8} height="500" transform={`rotate(${r} 500 500)`} />)}
-        </svg>
-        <div className="medal" aria-hidden="true">
-          <svg viewBox="0 0 600 600" className="medal__svg">
-            <circle cx="300" cy="300" r="196" className="medal__disc" />
-            <circle cx="300" cy="300" r="172" className="medal__inner" />
-            <g className="laurel">
-              {LAUREL.map((l, i) => (
-                <ellipse key={i} className="laurel__leaf" cx={l.x} cy={l.y} rx={15 * l.s} ry={34 * l.s} transform={`rotate(${l.rot} ${l.x} ${l.y})`} />
-              ))}
-            </g>
-            <g transform="translate(176 166) scale(0.94)">
-              <path className="medal__stroke" pathLength="1" d="M96 40V164A40 40 0 0 0 176 164V96" />
-              <path className="medal__stroke" pathLength="1" d="M60 96H136" />
-              <circle className="medal__dot" cx="176" cy="48" r="18" />
-            </g>
-          </svg>
-        </div>
+        <canvas className="vic-stage" ref={stage} aria-hidden="true" />
         <h1 className="dim-head__title vic-head__title">
           <span className="mask"><span>Premiers.</span></span>
         </h1>
@@ -164,8 +148,9 @@ export default function Victoire() {
 
       <section className="soon" aria-label="Le projet vainqueur">
         <p className="next__kicker">Le projet vainqueur</p>
-        <p className="soon__title">Il arrive ici, <em>très bientôt.</em></p>
-        <p className="dim-head__lede">On documente le prototype présenté en finale : captures, démo et coulisses.</p>
+        <p className="soon__title">Allô <em>Planteur.</em></p>
+        <p className="dim-head__lede">Le planteur photographie une feuille ou une cabosse. L'application reconnaît la culture, identifie la maladie et renvoie une fiche conseil validée par des conseillers agricoles. Cacao, anacarde, manioc.</p>
+        <PortalLink to="/projets#allo" title="Allô Planteur" className="soon__go">Entrer dans le projet <span aria-hidden="true">→</span></PortalLink>
       </section>
 
       <Next from="victoire" />

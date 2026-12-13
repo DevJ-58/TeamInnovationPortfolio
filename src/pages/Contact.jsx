@@ -5,6 +5,7 @@ import { team } from '../data/team';
 import { photo } from '../data/photos';
 import PortalLink from '../components/PortalLink';
 import Next from '../components/Next';
+import WorldBg from '../components/WorldBg';
 import '../styles/contact.css';
 
 const MAIL = 'teaminnovation225@gmail.com';
@@ -88,6 +89,8 @@ export default function Contact() {
   };
 
   return (
+    <>
+    <WorldBg kind="dots" />
     <main className="dim dim--contact" ref={root} data-dim="contact">
       <header className="dim-head ct-head">
         <canvas className="trail" ref={canvas} aria-hidden="true" />
@@ -127,5 +130,6 @@ export default function Contact() {
 
       <Next from="contact" kicker="Le voyage recommence" />
     </main>
+    </>
   );
 }

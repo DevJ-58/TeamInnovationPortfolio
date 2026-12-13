@@ -5,16 +5,7 @@
 
 /* L'en-tête : rayons, médaille, lauriers */
 .vic-head { align-items: center; text-align: center; justify-content: flex-end; overflow: hidden; }
-.glory { position: absolute; left: 50%; top: 33%; width: 170vmax; height: 170vmax; translate: -50% -50%; pointer-events: none; }
-.glory__ray { fill: var(--ardoise); opacity: 0.16; }
-.glory__ray.is-thin { fill: var(--pierre); opacity: 0.35; }
-.medal { position: absolute; left: 50%; top: 33%; width: clamp(240px, 38vmin, 440px); translate: -50% -50%; }
-.medal__svg { width: 100%; height: auto; overflow: visible; display: block; }
-.medal__disc { fill: var(--pierre); }
-.medal__inner { fill: none; stroke: var(--ardoise); stroke-width: 3; stroke-dasharray: 2 10; }
-.laurel__leaf { fill: var(--ardoise); }
-.medal__stroke { fill: none; stroke: var(--violet); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
-.medal__dot { fill: var(--ardoise); }
+.vic-stage { position: absolute; left: 0; top: 0; width: 100%; height: 78%; display: block; pointer-events: none; }
 .vic-head__title { position: relative; z-index: 2; font-size: clamp(4.5rem, 21vw, 26rem); color: var(--pierre); line-height: 0.78; }
 .vic-head__date { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 3vh 0 0; }
 .vic-head__date span { padding: 0.55rem 1rem; border-radius: 999px; background: var(--ardoise); color: var(--pierre); font-weight: 600; font-size: 0.9rem; }
@@ -81,8 +72,6 @@
 .dim--victoire .legal { border-color: var(--line); }
 
 @media (max-width: 900px) {
-  .medal { top: 36%; width: 64vw; }
-  .glory { top: 36%; }
   .vic-head__title { font-size: 25vw; }
   .vic-head__date span { font-size: 0.78rem; padding: 0.45rem 0.8rem; }
   .night { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 3vh; padding-top: 5.5rem; }
@@ -96,3 +85,5 @@
   .podium__label { font-size: 0.6rem; }
   .stamp { position: relative; right: auto; bottom: auto; margin-top: 5vh; width: 140px; }
 }
+.soon__go { display: inline-flex; gap: 0.6rem; margin-top: 4vh; padding: 1rem 1.6rem; border-radius: 999px; background: var(--ardoise); color: var(--pierre); font-weight: 600; transition: transform 0.5s var(--ease-out); }
+.soon__go:hover { transform: translateY(-4px) rotate(-2deg); }
