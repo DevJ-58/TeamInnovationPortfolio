@@ -15,7 +15,9 @@
       "group": "Développement",
       "items": [
         "PHP",
-        "HTML/CSS/JS"
+        "HTML/CSS/JS",
+        "LARAVEL",
+        "AI"
       ]
     },
     {
@@ -29,7 +31,7 @@
   ],
   "links": {
     "portfolio": "https://honorabledjeke.github.io/portfolio/",
-    "github": "https://github.com/david-dev225",
+    "github": "https://github.com/christdaviddjek-ai",
     "linkedin": "https://www.linkedin.com/in/david-djek-ab431833b"
   }
 }
