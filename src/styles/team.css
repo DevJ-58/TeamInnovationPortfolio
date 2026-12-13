@@ -1,0 +1,91 @@
+/* =========================================================
+   DIMENSION 01 — L'ÉQUIPE
+   ========================================================= */
+
+/* Bandeau de portraits : l'accordéon */
+.team-head { justify-content: flex-end; gap: 4vh; padding-top: 8rem; padding-bottom: 7rem; }
+.strip { display: flex; gap: 0.6rem; height: 44vh; min-height: 280px; }
+.strip__cell {
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 22px;
+  background: var(--ardoise);
+  transition: flex-grow 0.9s var(--ease-out);
+}
+.strip__cell.is-open { flex-grow: 3.2; }
+.strip__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; transition: transform 1.2s var(--ease-out), opacity 0.5s; }
+.strip__img--a { opacity: 0; }
+.strip__cell.is-open .strip__img--a { opacity: 1; }
+.strip__cell.is-open .strip__img { transform: scale(1.04); }
+.strip__num, .strip__name, .strip__role { position: absolute; left: 1rem; color: var(--pierre); z-index: 1; }
+.strip__num { top: 0.9rem; font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--ardoise); }
+.strip__name {
+  bottom: 0.9rem; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9;
+  font-size: clamp(1.4rem, 2.6vw, 3.4rem); padding: 0.15em 0.35em 0.22em; border-radius: 12px; background: var(--ardoise);
+  transition: font-size 0.8s var(--ease-out);
+}
+.strip__cell.is-open .strip__name { font-size: clamp(2rem, 4.6vw, 6rem); }
+.strip__role {
+  top: 0.9rem; left: auto; right: 1rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.35rem 0.65rem; border-radius: 999px; background: var(--violet);
+  opacity: 0; transform: translateY(-8px); transition: opacity 0.4s, transform 0.6s var(--ease-out);
+}
+.strip__cell.is-open .strip__role { opacity: 1; transform: none; }
+.team-head__title { font-size: clamp(3.4rem, min(8.6vw, 15vh), 12rem); }
+
+/* Le carrousel en 3D */
+.orbit { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; padding: 0 var(--pad); }
+.orbit__ghost {
+  position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-display); font-weight: 800; letter-spacing: -0.07em; line-height: 0.8; font-size: 27vw;
+  color: transparent; -webkit-text-stroke: 1.5px var(--line);
+}
+.orbit__stage { position: relative; height: 100%; perspective: 1700px; display: grid; place-items: center; }
+.ring { --w: clamp(200px, 19vw, 300px); --r: calc(var(--w) * 0.95); position: relative; width: var(--w); aspect-ratio: 4 / 5; transform-style: preserve-3d; }
+.ring__card {
+  position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: var(--ardoise);
+  transform: rotateY(calc(var(--i) * 72deg)) translateZ(var(--r));
+  box-shadow: 0 0 0 1.5px var(--line);
+  transition: box-shadow 0.4s;
+}
+.ring__card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: filter 0.5s; }
+.ring__card:not(.is-front) img { filter: brightness(0.55); }
+.ring__card.is-front { box-shadow: 0 0 0 3px var(--accent); }
+.ring__meta {
+  position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 0.75rem; border-radius: 999px; background: var(--ardoise); color: var(--pierre); font-size: 0.75rem;
+}
+.ring__num { font-family: var(--font-display); font-weight: 700; color: var(--violet); }
+.orbit__info { position: relative; z-index: 2; }
+.orbit__count { margin: 0 0 2vh; font-size: 0.85rem; letter-spacing: 0.14em; color: var(--muted); }
+.orbit__count .ui__num { font-size: 1.1rem; }
+.orbit__name { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; font-size: clamp(2rem, 3.8vw, 4.4rem); }
+.orbit__quote { margin: 2.5vh 0 4vh; max-width: 30rem; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.5; color: var(--muted); }
+.orbit__cta { display: inline-flex; padding: 1rem 1.5rem; border-radius: 999px; background: var(--accent); color: var(--pierre); font-weight: 600; transition: transform 0.5s var(--ease-out); }
+.orbit__cta:hover { transform: translateX(8px); }
+
+/* Le trait qui relie les cinq */
+.bond { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4vw; align-items: center; padding: 16vh var(--pad) 6vh; }
+.bond__title { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9; font-size: clamp(3rem, 7vw, 8.5rem); }
+.bond__title em { font-style: normal; color: var(--accent); }
+.bond__svg { width: 100%; height: auto; overflow: visible; }
+.bond__ghost { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 6 12; }
+.bond__trait { fill: none; stroke: var(--accent); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.bond__ring { fill: var(--bg); stroke: var(--accent); stroke-width: 6; }
+.bond__label { font-family: var(--font-display); font-weight: 800; font-size: 46px; letter-spacing: -0.04em; text-anchor: middle; fill: var(--fg); }
+.bond__role { font-family: var(--font-body); font-size: 22px; text-anchor: middle; fill: var(--muted); }
+.bond__big { font-family: var(--font-display); font-weight: 800; font-size: 190px; letter-spacing: -0.06em; text-anchor: middle; fill: var(--accent); }
+.bond__small { font-family: var(--font-body); font-weight: 600; font-size: 26px; letter-spacing: 0.2em; text-transform: uppercase; text-anchor: middle; fill: var(--fg); }
+
+@media (max-width: 900px) {
+  .team-head { padding-top: 8rem; }
+  .strip { height: 46vh; gap: 0.35rem; }
+  .strip__cell { border-radius: 14px; }
+  .strip__name { writing-mode: vertical-rl; rotate: 180deg; left: 0.5rem; font-size: 1.1rem; }
+  .strip__cell.is-open .strip__name { writing-mode: horizontal-tb; rotate: none; font-size: 1.8rem; }
+  .strip__num, .strip__role { display: none; }
+  .orbit { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding-bottom: 6.5rem; padding-top: 5rem; }
+  .ring { --w: 46vw; }
+  .orbit__ghost { top: 34%; font-size: 34vw; }
+  .orbit__name { font-size: 1.7rem; }
+  .orbit__quote { margin: 1vh 0 2vh; font-size: 0.98rem; }
+  .bond { grid-template-columns: 1fr; }
+}

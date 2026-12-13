@@ -78,4 +78,5 @@ export const team = [
   },
 ];
 
+export const indexOf = (id) => team.findIndex((m) => m.id === id);
 export const getMember = (id) => team.find((m) => m.id === id);

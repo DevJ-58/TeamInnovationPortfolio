@@ -1,0 +1,76 @@
+/* =========================================================
+   DIMENSION 04 — LE PROJET : SANTEAI
+   ========================================================= */
+.pj-head { justify-content: flex-end; }
+.ecg { position: absolute; left: 0; top: 24vh; width: 100%; height: 26vh; overflow: visible; }
+.ecg__line { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+.dim--projet .dim-head__title { font-size: clamp(4.5rem, 18vw, 22rem); }
+.dim--projet .dim-head__title em { font-style: normal; color: var(--accent); }
+.pj-head__sub { margin: 2vh 0 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(1.6rem, 3vw, 3.2rem); }
+.pj-head__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 3vh; }
+.pj-head__chips span { padding: 0.55rem 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 0.9rem; }
+.pj-head__chips span:first-child { background: var(--accent); color: var(--pierre); box-shadow: none; }
+
+/* La consultation */
+.consult { height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr 1.5fr; gap: 4vw; align-items: center; padding: 5.5rem var(--pad) 6.5rem; }
+.vitals { display: grid; gap: 3vh; }
+.vitals__svg { width: 100%; height: 100px; overflow: hidden; border-radius: 16px; background: var(--fg); }
+.vitals__beat path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li {
+  display: flex; gap: 1rem; align-items: baseline; padding: 0.8rem 0; border-top: 1px solid var(--line);
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 1.8vw, 1.8rem); letter-spacing: -0.03em;
+  opacity: calc(0.25 + var(--on) * 0.75);
+}
+.steps li span { font-size: 0.85rem; color: var(--accent); }
+.vitals__note { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+.chat { border-radius: 28px; background: var(--fg); color: var(--bg); padding: 1.2rem; height: min(72vh, 640px); display: flex; flex-direction: column; }
+.chat__bar { display: flex; gap: 0.8rem; align-items: baseline; margin: 0; padding: 0.4rem 0.6rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--bg) 18%, transparent); }
+.chat__bar b { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.03em; }
+.chat__bar span { font-size: 0.85rem; opacity: 0.65; }
+.chat__flow { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.8rem; padding: 1rem 0.4rem 0.2rem; min-height: 0; }
+.bubble { margin: 0; max-width: 78%; padding: 0.9rem 1.2rem; border-radius: 22px; font-size: clamp(0.95rem, 1.2vw, 1.15rem); line-height: 1.45; }
+.bubble--patient { align-self: flex-end; background: var(--bg); color: var(--fg); border-bottom-right-radius: 6px; }
+.bubble--ia { align-self: flex-start; background: var(--violet); color: var(--pierre); border-bottom-left-radius: 6px; }
+.summary { padding: 1.1rem 1.3rem; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--violet); }
+.summary p { margin: 0; }
+.summary__k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.summary__t { margin: 0.4rem 0 !important; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; }
+.summary__s { color: var(--violet); font-weight: 600; }
+
+/* Quatre gestes */
+.feats { padding: 18vh var(--pad) 10vh; }
+.feats__title { margin: 0 0 8vh; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9; font-size: clamp(3rem, 7vw, 8.5rem); }
+.feats__title em { font-style: normal; color: var(--accent); }
+.feat { position: relative; padding: 4vh 0; }
+.feat__bar { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--fg); transform-origin: left; }
+.feat__in { display: grid; grid-template-columns: 5rem 1fr 1fr; gap: 2rem; align-items: baseline; }
+.feat__num { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+.feat__t { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; font-size: clamp(2.6rem, 6vw, 7rem); }
+.feat__d { margin: 0; font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.5; color: var(--muted); }
+.feat:hover .feat__t { color: var(--accent); }
+
+/* L'application */
+.shot { padding: 10vh var(--pad) 6vh; }
+.shot__stage { perspective: 1400px; }
+.shot__frame { margin: 0; border-radius: 22px; overflow: hidden; background: var(--fg); box-shadow: 18px 18px 0 0 var(--accent); transform-origin: 50% 100%; }
+.shot__bar { display: flex; gap: 0.45rem; align-items: center; margin: 0; padding: 0.8rem 1rem; color: var(--bg); font-size: 0.8rem; }
+.shot__bar span { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.5; }
+.shot__bar b { margin-left: 0.6rem; font-weight: 500; opacity: 0.7; }
+.shot__frame img { width: 100%; height: auto; display: block; }
+.shot__info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-top: 6vh; }
+
+@media (max-width: 900px) {
+  .ecg { top: 20vh; height: 18vh; }
+  .dim--projet .dim-head__title { font-size: 24vw; }
+  .consult { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 2vh; padding-top: 5rem; }
+  .vitals { gap: 1.2vh; }
+  .vitals__svg { height: 54px; }
+  .steps { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .steps li { border: 0; padding: 0.3rem 0.6rem; font-size: 0.85rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .steps li span, .vitals__note, .vitals .next__kicker { display: none; }
+  .chat { height: 100%; min-height: 0; }
+  .bubble { font-size: 0.88rem; padding: 0.7rem 0.9rem; max-width: 88%; }
+  .feat__in { grid-template-columns: 1fr; gap: 0.6rem; }
+  .shot__frame { box-shadow: 10px 10px 0 0 var(--accent); }
+}
