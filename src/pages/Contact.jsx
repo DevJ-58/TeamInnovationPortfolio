@@ -88,7 +88,7 @@ export default function Contact() {
   };
 
   return (
-    <main className="dim dim--contact" ref={root}>
+    <main className="dim dim--contact" ref={root} data-dim="contact">
       <header className="dim-head ct-head">
         <canvas className="trail" ref={canvas} aria-hidden="true" />
         <p className="dim-head__coord">Dimension 05 / 05<br />Le contact · Yamoussoukro</p>
@@ -125,7 +125,7 @@ export default function Contact() {
         <p className="sign__word">team innovation</p>
       </section>
 
-      <Next from="contact" kicker="Recommencer le voyage" />
+      <Next from="contact" kicker="Le voyage recommence" />
     </main>
   );
 }

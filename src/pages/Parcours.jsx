@@ -66,7 +66,7 @@ export default function Parcours() {
   }, { scope: root });
 
   return (
-    <main className="dim dim--parcours" ref={root}>
+    <main className="dim dim--parcours" ref={root} data-dim="parcours">
       <header className="dim-head parcours-head">
         <p className="dim-head__coord">Dimension 02 / 05<br />Le parcours · 3 terrains</p>
         <svg className="route" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">

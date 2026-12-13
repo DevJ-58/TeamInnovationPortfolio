@@ -57,7 +57,7 @@ export default function Team() {
   const m = team[active];
 
   return (
-    <main className="dim dim--team" ref={root}>
+    <main className="dim dim--team" ref={root} data-dim="equipe">
       <header className="dim-head team-head">
         <p className="dim-head__coord">Dimension 01 / 05<br />L'équipe · 5 membres</p>
         <div className="strip" onMouseLeave={() => setOpen(-1)}>

@@ -4,7 +4,11 @@ import { gsap, useGSAP, reduceMotion } from '../lib/gsap';
 import { useEnter } from '../lib/useEnter';
 import { team, getMember, indexOf } from '../data/team';
 import { photo } from '../data/photos';
+import Next from '../components/Next';
 import PortalLink from '../components/PortalLink';
+import { dimensions } from '../data/dimensions';
+
+const dimensionAfterTeam = dimensions[2];
 import Glyph from '../components/Glyph';
 import '../styles/member.css';
 
@@ -20,7 +24,7 @@ function Member({ id }) {
   const m = getMember(id);
   const root = useRef(null);
   const i = indexOf(id);
-  const next = team[(i + 1) % team.length];
+  const next = team[i + 1]; // après le dernier membre, le voyage reprend
 
   useEnter(root, (tl) => {
     tl.from('.me__photo', { clipPath: 'circle(0% at 50% 50%)', duration: 1.6, ease: 'expo.inOut' }, 0)
@@ -53,7 +57,7 @@ function Member({ id }) {
   const quoteWords = m.quote.split(' ');
 
   return (
-    <main className="dim dim--member" ref={root}>
+    <main className="dim dim--member" ref={root} data-dim="equipe">
       <header className="dim-head me-head">
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
         <figure className="me__photo">
@@ -93,7 +97,7 @@ function Member({ id }) {
         <div className="me__work reveal">
           <p className="next__kicker">Réalisations</p>
           {m.work.map((w) => (
-            <PortalLink key={w.title} to="/projet" className="me__card">
+            <PortalLink key={w.title} to="/projets" className="me__card">
               <span className="me__card-title">{w.title}</span>
               <span className="me__card-role">{w.role}</span>
               <span className="me__card-text">{w.text}</span>
@@ -111,17 +115,7 @@ function Member({ id }) {
         ))}
       </section>
 
-      <nav className="me__next" aria-label="Autres membres">
-        <PortalLink to="/equipe" title="L'équipe" className="me__back">← Toute l'équipe</PortalLink>
-        <PortalLink to={`/equipe/${next.id}`} title={next.first} className="me__nextlink">
-          <span className="next__kicker">Membre suivant · 0{indexOf(next.id) + 1}</span>
-          <span className="me__nextrow">
-            <img src={photo(next.id)} alt="" />
-            <span className="next__name">{next.first}</span>
-          </span>
-        </PortalLink>
-      </nav>
-      <p className="legal"><span>© 2026 Team Innovation</span><span>Fait à Yamoussoukro, avec soin.</span></p>
+      <Next to={next ? { path: `/equipe/${next.id}`, num: `0${i + 2}`, name: next.first, glyph: 'orbit' } : dimensionAfterTeam} kicker={next ? 'Membre suivant' : "Fin de l'équipe · on reprend la route"} />
     </main>
   );
 }

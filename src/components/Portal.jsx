@@ -1,14 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
-import { gsap, reduceMotion } from '../lib/gsap';
-import { setPortalHandler, setEntering } from '../lib/portal';
+import { gsap, ScrollTrigger, reduceMotion } from '../lib/gsap';
+import { setPortalHandler, setEntering, setPortalBusy, setLandAtEnd } from '../lib/portal';
 import { getLenis } from '../lib/lenis';
 import { dimensionOf } from '../data/dimensions';
 import Glyph from './Glyph';
 
+const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Attend que la page de la dimension soit montée (les pages sont chargées à part). */
+async function pageReady(id, old) {
+  for (let i = 0; i < 80; i++) {
+    const el = document.querySelector(`[data-dim="${id}"]`);
+    if (el && el !== old) break;
+    await wait(30);
+  }
+  await frame(); await frame();
+}
+
 /**
- * Le portail : un cercle violet s'ouvre depuis le point cliqué et avale l'écran,
- * le nom de la dimension s'inscrit, puis le rideau se lève sur le nouveau monde.
+ * Le portail. Il s'ouvre (depuis un clic, ou déjà grand ouvert quand on arrive en défilant),
+ * on traverse, puis il se referme en cercle au centre du nouveau monde.
  */
 export default function Portal() {
   const navigate = useNavigate();
@@ -19,39 +32,69 @@ export default function Portal() {
   const [label, setLabel] = useState(null);
 
   useEffect(() => {
-    setPortalHandler((to, { x = innerWidth / 2, y = innerHeight / 2, title } = {}) => {
+    setPortalHandler(async (to, { x, y, title, covered = false, land } = {}) => {
       if (busy.current) return;
       if (to === location.pathname) { getLenis()?.scrollTo(0, { duration: 1.4 }); return; }
       const d = dimensionOf(to);
-      if (reduceMotion()) { navigate(to); return; }
-      busy.current = true;
-      setDim(d);
-      setLabel(title || d.name);
       const el = ref.current;
-      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 10;
+      busy.current = true; setPortalBusy(true);
+      setDim(d); setLabel(title || d.name);
       getLenis()?.stop();
-      gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-        .set(el, { visibility: 'visible', clipPath: `circle(0px at ${x}px ${y}px)` })
-        .set('.portal__in > *', { yPercent: 0, opacity: 1 })
-        .fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut' }, 0.25)
-        .from('.portal__in > *:not(.portal__glyph)', { yPercent: 60, opacity: 0, stagger: 0.06, duration: 0.7, ease: 'expo.out' }, 0.35)
-        .to(el, { clipPath: `circle(${R}px at ${x}px ${y}px)`, duration: 0.85 }, 0)
-        .add(() => {
-          setEntering(true);
-          navigate(to);
-        }, 0.95)
-        .to('.portal__in > *', { yPercent: -40, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'power3.in' }, 1.15)
-        .fromTo(el, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.95 }, 1.3)
-        .add(() => {
-          gsap.set(el, { visibility: 'hidden' });
-          busy.current = false;
-          setEntering(false);
-          getLenis()?.start();
-        });
+      setLandAtEnd(land === 'end');
+
+      if (reduceMotion()) {
+        const old = document.querySelector('[data-dim]');
+        navigate(to); await pageReady(d.id, old);
+        busy.current = false; setPortalBusy(false); getLenis()?.start();
+        return;
+      }
+
+      // 1. Ouverture
+      await frame();
+      if (covered) {
+        gsap.set(el, { visibility: 'visible', clipPath: 'circle(150% at 50% 50%)' });
+        gsap.set('.portal__in > *', { opacity: 1, yPercent: 0, scale: 1 });
+      } else {
+        const px = x ?? innerWidth / 2, py = y ?? innerHeight / 2;
+        const R = Math.hypot(Math.max(px, innerWidth - px), Math.max(py, innerHeight - py)) + 10;
+        await gsap.timeline({ defaults: { ease: 'expo.inOut' } })
+          .set(el, { visibility: 'visible', clipPath: `circle(0px at ${px}px ${py}px)` })
+          .set('.portal__in > *', { opacity: 1, yPercent: 0, scale: 1 })
+          .to(el, { clipPath: `circle(${R}px at ${px}px ${py}px)`, duration: 0.8 }, 0)
+          .fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.2)
+          .from('.portal__in > *:not(.portal__glyph)', { yPercent: 60, opacity: 0, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.3);
+      }
+
+      // 2. Traversée
+      setEntering(true);
+      const old = document.querySelector('[data-dim]');
+      navigate(to);
+      await pageReady(d.id, old);
+      ScrollTrigger.refresh();
+      const lenis = getLenis();
+      if (land === 'end') {
+        // on revient juste avant la porte : le pied de page du monde précédent
+        const foot = document.querySelector('.foot');
+        const yEnd = foot ? foot.getBoundingClientRect().top + window.scrollY - innerHeight * 0.25 : document.documentElement.scrollHeight;
+        lenis ? lenis.scrollTo(yEnd, { immediate: true, force: true }) : scrollTo(0, yEnd);
+      }
+      await wait(120);
+
+      // 3. Fermeture : le cercle se resserre au centre, le monde arrive de face
+      const main = document.querySelector(`[data-dim="${d.id}"]`);
+      await gsap.timeline({ defaults: { ease: 'expo.inOut' } })
+        .to('.portal__in > *', { scale: 0.6, opacity: 0, stagger: 0.03, duration: 0.5, ease: 'power3.in' }, 0)
+        .fromTo(el, { clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 1.1 }, 0.15)
+        .fromTo(main, { scale: 1.12, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { scale: 1, duration: 1.3, clearProps: 'transform' }, 0.15);
+      gsap.set(el, { visibility: 'hidden' });
+      busy.current = false; setPortalBusy(false);
+      setEntering(false);
+      lenis?.start();
+      ScrollTrigger.refresh();
     });
   }, [navigate]);
 
-  // La couleur du monde suit la dimension (la victoire inverse la palette)
+  // La couleur du monde suit la dimension
   useEffect(() => {
     document.documentElement.dataset.world = dimensionOf(pathname).id;
   }, [pathname]);

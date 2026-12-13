@@ -76,7 +76,7 @@ export default function Victoire() {
   const step = [...HOURS].reverse().find(([t]) => hour >= t - 0.001) || HOURS[0];
 
   return (
-    <main className="dim dim--victoire" ref={root}>
+    <main className="dim dim--victoire" ref={root} data-dim="victoire">
       <header className="dim-head vic-head">
         <p className="dim-head__coord">Dimension 03 / 05<br />La victoire · Aduti Hackathon</p>
         <svg className="glory" viewBox="0 0 1000 1000" aria-hidden="true">

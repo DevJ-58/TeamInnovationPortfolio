@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router';
+import { Routes, Route, Navigate, useLocation } from 'react-router';
 import Nav from './components/Nav';
 import Cursor from './components/Cursor';
 import Portal from './components/Portal';
+import Back from './components/Back';
 import Home from './pages/Home';
 import { syncThemeMeta } from './components/ThemeToggle';
 import { initLenis, getLenis } from './lib/lenis';
@@ -28,7 +29,9 @@ export default function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    initLenis(); syncThemeMeta();
+    const l = initLenis(); syncThemeMeta();
+    // arrivée directe dans un monde (hors entrée) : rien n'attend l'intro, on défile tout de suite
+    if (location.pathname !== '/') l?.start();
     // les autres mondes se chargent en arrière-plan, pour que le portail ne les attende pas
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
     idle(() => Object.values(load).forEach((f) => f()));
@@ -53,11 +56,13 @@ export default function App() {
           <Route path="/equipe/:id" element={<Member />} />
           <Route path="/parcours" element={<Parcours />} />
           <Route path="/victoire" element={<Victoire />} />
-          <Route path="/projet" element={<Projet />} />
+          <Route path="/projets" element={<Projet />} />
+          <Route path="/projet" element={<Navigate to="/projets" replace />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>
+      <Back />
       <Portal />
       <Cursor />
     </>

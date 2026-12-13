@@ -54,7 +54,7 @@ export default function Projet() {
   }, { scope: root });
 
   return (
-    <main className="dim dim--projet" ref={root}>
+    <main className="dim dim--projet" ref={root} data-dim="projets">
       <header className="dim-head pj-head">
         <p className="dim-head__coord">Dimension 04 / 05<br />Le projet · {p.kicker}</p>
         <svg className="ecg" viewBox="0 0 1600 240" preserveAspectRatio="none" aria-hidden="true">
@@ -118,7 +118,7 @@ export default function Projet() {
         </div>
       </section>
 
-      <Next from="projet" />
+      <Next from="projets" />
     </main>
   );
 }

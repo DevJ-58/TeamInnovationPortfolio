@@ -2,10 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, useGSAP, reduceMotion, finePointer } from '../lib/gsap';
 import { getLenis } from '../lib/lenis';
 import { enterDelay } from '../lib/portal';
-import { portals } from '../data/dimensions';
 import Logo from './Logo';
-import Glyph from './Glyph';
-import PortalLink from './PortalLink';
 
 /** Scène 00 — L'entrée : un monde en 3D qu'on traverse en défilant. */
 export default function Hero({ entered }) {
@@ -83,8 +80,7 @@ export default function Hero({ entered }) {
      Toujours des fromTo : les valeurs de départ ne dépendent pas de l'état au moment du calcul
      (c'est ce qui vidait la scène au retour). */
   useGSAP(() => {
-    if (reduceMotion()) { root.current.classList.add('is-hub'); return; }
-    const hub = root.current;
+    if (reduceMotion()) return;
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -92,7 +88,6 @@ export default function Hero({ entered }) {
         pin: '.hero__stage', anticipatePin: 1,
         onUpdate: (self) => {
           world.current?.setProgress(self.progress);
-          hub.classList.toggle('is-hub', self.progress > 0.86);
         },
       },
     });
@@ -108,16 +103,15 @@ export default function Hero({ entered }) {
     show('.waypoint--1', 0.15, 0.28);
     show('.waypoint--2', 0.37, 0.5);
     show('.waypoint--3', 0.59, 0.74);
-    tl.fromTo('.hub__title .hub__l', { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.06 }, 0.8)
-      .fromTo('.hub__kicker', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.8)
-      .fromTo('.hub__door', { opacity: 0, y: 120 }, { opacity: 1, y: 0, stagger: 0.015, duration: 0.07 }, 0.83)
-      .fromTo('.progress', { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0.92);
+    tl.fromTo('.hero__endm > span', { yPercent: 110 }, { yPercent: 0, stagger: 0.03, duration: 0.07 }, 0.8)
+      .fromTo('.hero__endk', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.8)
+      .fromTo('.progress', { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0.94);
   }, { scope: root });
 
   const toHub = (e) => {
     e.preventDefault();
     const l = getLenis();
-    if (l && st.current) l.scrollTo(st.current.end, { duration: 3.2 });
+    if (l && st.current) l.scrollTo(st.current.end, { duration: 3.6 });
   };
 
   return (
@@ -134,7 +128,7 @@ export default function Hero({ entered }) {
           <p className="ui ui--chapter"><span className="ui__num">00</span><span>L'entrée</span></p>
           <p className="ui ui--intro">Cinq étudiants développeurs. Des nuits de code, des hackathons, des idées qui deviennent des produits. <strong>Entrez dans notre monde.</strong></p>
           <p className="ui ui--hint">Bougez la souris · survolez</p>
-          <a className="ui ui--cue" href="#carrefour" data-hover onClick={toHub}>
+          <a className="ui ui--cue" href="#porte" data-hover onClick={toHub}>
             <span className="cue__line" /><span>Défiler pour entrer</span>
           </a>
           <div className="badge" aria-label="Lauréats de l'Aduti Hackathon, INP-HB 2026">
@@ -161,25 +155,10 @@ export default function Hero({ entered }) {
           </div>
         </div>
 
-        <nav className="hub" id="carrefour" aria-label="Les dimensions">
-          <p className="hub__kicker"><span className="ui__num">00</span> Le carrefour · fin du couloir</p>
-          <h2 className="hub__title">
-            <span className="hub__m"><span className="hub__l">Cinq dimensions.</span></span>
-            <span className="hub__m"><span className="hub__l">Choisissez <em>votre porte.</em></span></span>
-          </h2>
-          <ul className="hub__doors">
-            {portals.map((d) => (
-              <li key={d.id} className="hub__door">
-                <PortalLink to={d.path} className={`door door--${d.id}`}>
-                  <span className="door__num">{d.num}</span>
-                  <Glyph name={d.glyph} className="glyph door__glyph" />
-                  <span className="door__name">{d.name}</span>
-                  <span className="door__line">{d.line}</span>
-                </PortalLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="hero__end" aria-hidden="true">
+          <p className="hero__endk">Fin du couloir</p>
+          <p className="hero__endt"><span className="hero__endm"><span>Cinq mondes.</span></span><span className="hero__endm"><span>Un seul <em>trait.</em></span></span></p>
+        </div>
 
         <div className="progress" aria-hidden="true"><span /></div>
       </div>

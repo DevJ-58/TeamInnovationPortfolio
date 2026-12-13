@@ -1,23 +1,14 @@
 import { nextOf } from '../data/dimensions';
-import Glyph from './Glyph';
-import PortalLink from './PortalLink';
+import Footer from './Footer';
+import Gate from './Gate';
 
-/** Fin de chaque dimension : la porte vers la suivante, puis la signature. */
-export default function Next({ from, kicker = 'Dimension suivante' }) {
-  const d = nextOf(from);
+/** Fin de chaque monde : la signature, puis la porte qui s'ouvre en continuant à défiler. */
+export default function Next({ from, to, kicker }) {
+  const d = to || nextOf(from);
   return (
     <>
-      <section className="next" aria-label="Dimension suivante">
-        <PortalLink to={d.path} className="next__link">
-          <p className="next__kicker">{kicker} · {d.num}</p>
-          <span className="next__row">
-            <Glyph name={d.glyph} className="glyph next__glyph" />
-            <span className="next__name">{d.name}</span>
-          </span>
-          <span className="next__bar" />
-        </PortalLink>
-      </section>
-      <p className="legal"><span>© 2026 Team Innovation</span><span>Fait à Yamoussoukro, avec soin.</span></p>
+      <Footer />
+      <Gate to={d.path} num={d.num} name={d.name} glyph={d.glyph} kicker={kicker} />
     </>
   );
 }
