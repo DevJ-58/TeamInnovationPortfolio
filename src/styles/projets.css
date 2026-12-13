@@ -17,10 +17,18 @@
 
 /* ---------- La chambre ---------- */
 .ch { position: relative; --prev: transparent; }
-.ch--santeai { --cb: var(--fg); --cf: var(--bg); --ca: var(--violet); }
-.ch--autodiag { --cb: var(--bg); --cf: var(--fg); --ca: var(--violet); --prev: var(--fg); }
-.ch--kyc { --cb: var(--violet); --cf: var(--ardoise); --ca: var(--pierre); --prev: var(--bg); }
-.ch--allo { --cb: var(--fg); --cf: var(--bg); --ca: var(--violet); --prev: var(--violet); }
+/* Chaque chambre prend les couleurs du produit lui-même (relevées sur ses captures).
+   --violet / --ardoise / --pierre sont redéfinis localement : accent, encre forte, encre claire. */
+.ch--santeai  { --cb: #F3F6FA; --cf: #0F1B2D; --ca: #2563EB; --violet: #2563EB; --ardoise: #0F1B2D; --pierre: #FFFFFF; }
+.ch--autodiag { --cb: #060A4D; --cf: #ECEEFF; --ca: #F0581F; --violet: #F0581F; --ardoise: #060A4D; --pierre: #FFFFFF; --prev: #F3F6FA; }
+.ch--kyc      { --cb: #0B1324; --cf: #E7EEF8; --ca: #2F8CFF; --violet: #2F8CFF; --ardoise: #E7EEF8; --pierre: #0B1324; --prev: #060A4D; }
+.ch--allo     { --cb: #102A1D; --cf: #F1EAD8; --ca: #7CC56F; --violet: #7CC56F; --ardoise: #102A1D; --pierre: #102A1D; --prev: #0B1324; }
+.ch ::selection { background: var(--ca); color: var(--cb); }
+.ch--kyc .kyc-face { background: #16233D; box-shadow: 12px 12px 0 0 var(--violet); }
+.pjx-index__item:nth-child(1) { --accent: #2563EB; }
+.pjx-index__item:nth-child(2) { --accent: #F0581F; }
+.pjx-index__item:nth-child(3) { --accent: #2F8CFF; }
+.pjx-index__item:nth-child(4) { --accent: #4FA34A; }
 
 .ch__intro { position: relative; height: 100vh; height: 100svh; background: var(--prev); overflow: hidden; }
 .ch__disc {
@@ -67,6 +75,10 @@
 .bubble { margin: 0; max-width: 78%; padding: 0.9rem 1.2rem; border-radius: 22px; font-size: clamp(0.95rem, 1.2vw, 1.15rem); line-height: 1.45; }
 .bubble--patient { align-self: flex-end; background: var(--cb); color: var(--cf); border-bottom-right-radius: 6px; }
 .bubble--ia { align-self: flex-start; background: var(--violet); color: var(--pierre); border-bottom-left-radius: 6px; }
+/* La fenêtre reprend l'interface réelle de SanteAI : carte blanche, bulles grises et bleues */
+.ch--santeai .chat { background: #FFFFFF; color: #0F1B2D; box-shadow: 0 0 0 1px #E2E6EC, 0 24px 60px -30px rgba(15, 27, 45, 0.35); }
+.ch--santeai .chat__bar { border-bottom-color: #E2E6EC; }
+.ch--santeai .bubble--patient { background: #EEF1F5; color: #0F1B2D; }
 .summary { padding: 1.1rem 1.3rem; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--violet); }
 .summary p { margin: 0; }
 .summary__k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
