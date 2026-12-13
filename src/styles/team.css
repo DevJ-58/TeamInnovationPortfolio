@@ -89,3 +89,11 @@
   .orbit__quote { margin: 1vh 0 2vh; font-size: 0.98rem; }
   .bond { grid-template-columns: 1fr; }
 }
+
+/* Mobile : on ne voit jamais le dos d'une carte (texte en miroir), et le bouton reste au-dessus du dock */
+.ring__card { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+@media (max-width: 900px) {
+  .ring { --w: min(46vw, 25svh); }
+  .orbit { padding-bottom: 7.5rem; }
+  .orbit__quote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}

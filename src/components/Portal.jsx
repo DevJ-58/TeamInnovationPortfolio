@@ -5,11 +5,30 @@ import { setPortalHandler, setEntering, setPortalBusy, setLandAtEnd } from '../l
 import { getLenis } from '../lib/lenis';
 import { dimensionOf } from '../data/dimensions';
 import Glyph from './Glyph';
-import { shapeOf, clipTween } from '../lib/transitions';
 import { layoutReady, markLayout } from '../lib/relayout';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Change l'écran dans une View Transition (`dir` = 'out' ou 'in' règle l'animation en CSS).
+ * Sans View Transitions (vieux navigateurs) : simple fondu du portail.
+ */
+async function swap(update, dir) {
+  const root = document.documentElement;
+  if (!document.startViewTransition) {
+    const el = document.querySelector('.portal');
+    if (dir === 'out') { update(); await gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5 }); }
+    else { el.style.visibility = 'visible'; await gsap.to(el, { opacity: 0, duration: 0.6 }); update(); gsap.set(el, { opacity: 1 }); }
+    return;
+  }
+  root.dataset.vt = dir;
+  try {
+    const vt = document.startViewTransition(update);
+    await vt.finished;
+  } catch { update(); }
+  delete root.dataset.vt;
+}
 
 /** Attend que la page de la dimension soit montée (les pages sont chargées à part). */
 async function pageReady(id, old) {
@@ -52,29 +71,25 @@ export default function Portal() {
         return;
       }
 
-      // 1. Le monde quitté se replie en carte, puis s'efface sur le fond neutre ; le nom du monde suivant apparaît
-      await frame();
+      // 1. Profondeur : le monde quitté recule dans le fond (flou, plus petit), le nom du suivant se pose.
+      //    View Transitions : le navigateur fige une image de la page, on anime cette image —
+      //    les scènes épinglées n'ont donc jamais à être déplacées.
       const root = document.documentElement;
       const labels = el.querySelectorAll('.portal__in > *');
       const leaving = document.querySelector('[data-dim]');
-      root.classList.add('portal-x');
-      gsap.set(el, { visibility: 'visible' });
-      if (!handoff) gsap.set(labels, { opacity: 0 });
-      const out = gsap.timeline();
-      if (leaving) {
-        clipTween(out, leaving, 'frame', 1, 0.86, { duration: 0.6, ease: 'power3.inOut' }, 0);
-        out.to(leaving, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 0.32);
+      const gateIn = handoff ? leaving?.querySelector('.gate__in') : null;
+      gsap.set(labels, { opacity: 1, yPercent: 0 });
+      gsap.set('.portal__glyph .glyph__line', { strokeDashoffset: handoff ? 0 : 1 });
+      // depuis une porte : le nom déjà à l'écran devient celui du portail, sans bouger
+      if (gateIn) gateIn.style.viewTransitionName = 'portal-label';
+      await swap(() => {
+        if (gateIn) gateIn.style.viewTransitionName = '';
+        root.classList.add('portal-x');
+        el.style.visibility = 'visible';
+      }, 'out');
+      if (!handoff) {
+        await gsap.fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power3.inOut' });
       }
-      if (handoff) {
-        // depuis une porte : le nom est déjà affiché au même endroit, on le reprend sans le rejouer
-        gsap.set(labels, { opacity: 1, yPercent: 0 });
-        gsap.set('.portal__glyph .glyph__line', { strokeDashoffset: 0 });
-        leaving?.querySelectorAll('.gate__in').forEach((g) => gsap.set(g, { opacity: 0 }));
-      } else {
-        out.fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.7)
-          .fromTo(labels, { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.72);
-      }
-      await out;
 
       // 2. Traversée
       setEntering(true);
@@ -107,19 +122,11 @@ export default function Portal() {
       ScrollTrigger.getAll().forEach((t) => { const tw = t.getTween(); if (tw) tw.progress(1); });
       await frame(); await frame();
 
-      // 3. Le nouveau monde s'ouvre dans sa forme
-      const tl = gsap.timeline();
-      tl.to(labels, { opacity: 0, yPercent: -40, stagger: 0.03, duration: 0.4, ease: 'power3.in' }, 0);
-      if (main) {
-        main.style.clipPath = 'circle(0px at 50% 50%)';
-        gsap.set(main, { opacity: 1 });
-        clipTween(tl, main, shapeOf(d.id), 0, 1, { duration: 1.15, ease: 'expo.inOut' }, 0.25);
-      }
-      await tl;
-      if (main) main.style.clipPath = '';
-      root.classList.remove('portal-x');
-      gsap.set(labels, { yPercent: 0 });
-      gsap.set(el, { visibility: 'hidden' });
+      // 3. Le nouveau monde avance jusqu'à nous, net ; le nom recule à son tour
+      await swap(() => {
+        root.classList.remove('portal-x');
+        el.style.visibility = 'hidden';
+      }, 'in');
       busy.current = false; setPortalBusy(false);
       setEntering(false);
       lenis?.start();

@@ -93,3 +93,15 @@
   .room__meta div:last-child { padding: 0.5rem 0 0; }
   .room__meta dd.room__proj { font-size: 1.2rem; }
 }
+
+/* Mobile : une salle = exactement un écran (le code ne pousse plus la colonne), la route ne touche plus le titre */
+.room > * { min-width: 0; }
+.code__line { text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .room { grid-template-columns: minmax(0, 1fr); }
+  .room--vibeathon { grid-template-columns: minmax(0, 1fr); }
+  .route { top: 9.6rem; height: 8vh; }
+}
+.room__visual { min-width: 0; }
+.vibe { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.vibe > * { min-width: 0; max-width: 100%; }

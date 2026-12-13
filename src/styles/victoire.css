@@ -93,3 +93,12 @@
 }
 .soon__go { display: inline-flex; gap: 0.6rem; margin-top: 4vh; padding: 1rem 1.6rem; border-radius: 999px; background: var(--ardoise); color: var(--pierre); font-weight: 600; transition: transform 0.5s var(--ease-out); }
 .soon__go:hover { transform: translateY(-4px) rotate(-2deg); }
+
+/* Mobile : l'horloge se règle sur la hauteur pour que toute la nuit tienne au-dessus du dock */
+@media (max-width: 900px) {
+  .night { padding-bottom: 7.4rem; gap: 2vh; }
+  .night__svg { width: min(54vw, 27svh); }
+  .night__time { font-size: min(12vw, 6svh); }
+  .night__step { font-size: 1.7rem; }
+  .night__list li { padding: 0.32rem 0; font-size: 0.8rem; }
+}

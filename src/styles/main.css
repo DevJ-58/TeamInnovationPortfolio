@@ -74,25 +74,20 @@ img { display: block; max-width: none; }
   display: grid; place-items: center;
   background: var(--bg);
 }
-.intro__logo { width: clamp(96px, 14vw, 180px); overflow: visible; }
+.intro__lockup { display: flex; align-items: center; }
+.intro__logo { width: clamp(84px, 12vw, 160px); flex: none; overflow: visible; position: relative; z-index: 1; }
 .intro__stroke {
   fill: none; stroke: var(--accent); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1;
 }
 .intro__dot { fill: var(--fg); }
-.intro__label {
-  position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad);
-  display: flex; justify-content: space-between; margin: 0;
-  font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+/* le nom, caché derrière le logo, glisse vers la droite */
+.intro__word {
+  margin: 0; overflow: hidden; display: grid; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 800; letter-spacing: -0.045em; line-height: 0.92;
+  font-size: clamp(1.9rem, 5.4vw, 4.6rem); color: var(--fg);
 }
-.wipe {
-  position: fixed; inset: 0; z-index: 101; pointer-events: none;
-  background: var(--accent);
-  --r: 0px; --h: 0px; --x: 50%; --y: 50%;
-  clip-path: circle(var(--r) at var(--x) var(--y));
-  -webkit-mask: radial-gradient(circle at var(--x) var(--y), transparent var(--h), #000 calc(var(--h) + 1px));
-          mask: radial-gradient(circle at var(--x) var(--y), transparent var(--h), #000 calc(var(--h) + 1px));
-}
+.intro__word span { display: block; padding-right: 0.08em; }
 
 /* =========================================================
    HÉRO — SCÈNE 00 : le monde en 3D
@@ -394,13 +389,32 @@ body.is-loading .dock { translate: -50% 20px; }
    LE PORTAIL (transition entre dimensions)
    ========================================================= */
 .portal {
-  position: fixed; inset: 0; z-index: 150; visibility: hidden;
+  position: fixed; inset: 0; z-index: 55; visibility: hidden; background: var(--base);
   display: grid; place-items: center; pointer-events: none; color: var(--base-fg);
 }
-/* Pendant la traversée : fond neutre du thème, la nouvelle page attend sa découpe, le fond de monde s'efface */
+/* Pendant la traversée : fond neutre du thème ; la barre du haut et le dock restent posés */
 html.portal-x { background: var(--base); }
-html.portal-x body { background: transparent; }
-html.portal-x [data-dim] { clip-path: circle(0px at 50% 50%); }
+html.portal-x .portal__in { view-transition-name: portal-label; }
+.top { view-transition-name: top; }
+.dock { view-transition-name: dock; }
+
+/* « Profondeur » : la page quittée recule dans le flou, la suivante avance jusqu'à nous */
+::view-transition { background: var(--base); }
+::view-transition-group(*) { animation-duration: 0.5s; }
+html[data-vt='out']::view-transition-old(root) { animation: vt-recede 0.95s cubic-bezier(0.7, 0, 0.2, 1) both; }
+html[data-vt='out']::view-transition-new(root) { animation: vt-fade 0.45s ease 0.5s both; }
+html[data-vt='out']::view-transition-new(portal-label):only-child { animation: vt-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+html[data-vt='in']::view-transition-old(root) { animation: vt-fade-out 0.4s ease both; }
+html[data-vt='in']::view-transition-old(portal-label) { animation: vt-recede 0.7s cubic-bezier(0.7, 0, 0.2, 1) both; }
+html[data-vt='in']::view-transition-new(root) { animation: vt-arrive 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+@keyframes vt-recede { to { transform: scale(0.86); filter: blur(14px); opacity: 0; } }
+@keyframes vt-arrive { from { transform: scale(1.08); filter: blur(10px); opacity: 0; } }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 .world-bg { transition: opacity 0.5s; }
 html.portal-x .world-bg { opacity: 0; }
 .portal__in, .gate__in { position: relative; z-index: 2; }
@@ -507,3 +521,8 @@ html.portal-x .world-bg { opacity: 0; }
 /* Fond vivant des mondes */
 .world-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
 .dim { z-index: 1; }
+
+/* Mobile : le nom fantôme de la porte tient dans l'écran */
+@media (max-width: 900px) {
+  .gate__ghost { font-size: 15vw; }
+}

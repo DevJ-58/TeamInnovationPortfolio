@@ -250,3 +250,17 @@
   .gal--kyc .gal__phone { display: none; }
   .gal__browser, .gal__report { flex-basis: 100%; box-shadow: 8px 8px 0 0 var(--ardoise); }
 }
+
+/* Mobile : la conversation défile dans sa fenêtre, les légendes ne se chevauchent plus, rien sous le dock */
+.chat, .chat__flow { overflow: hidden; }
+@media (max-width: 900px) {
+  .ch__demo { padding-bottom: 7.4rem; }
+  .gal--phones { padding-bottom: 0; }
+  .gal--phones .gal__phone:nth-child(2) { translate: none; }
+  .gal__phone span { position: static; display: block; translate: none; margin-top: 0.5rem; text-align: center; white-space: normal; }
+  .kyc-check { gap: 0.6rem; padding: 0.35rem 0; }
+  .kyc-check b { font-size: 0.95rem; }
+  .kyc-check span { font-size: 0.7rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .kyc-view { width: 70%; }
+  .gal figcaption { margin-top: 1.2rem; }
+}

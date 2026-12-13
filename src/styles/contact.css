@@ -39,3 +39,8 @@
   .crew-mini__list { grid-template-columns: repeat(3, 1fr); }
   .sign__word { font-size: 12.2vw; }
 }
+
+/* Mobile : l'invitation à « bouger » concerne la souris ; sur téléphone elle chevauchait les coordonnées */
+@media (max-width: 900px) {
+  .ct-head__hint { display: none; }
+}

@@ -104,3 +104,11 @@
   .lab__item { font-size: 11vw; }
   .me__nextrow { flex-direction: row; }
 }
+
+/* Mobile : le visage entier au-dessus du nom ; les groupes de compétences au-dessus de leur rangée */
+@media (max-width: 900px) {
+  .me__photo { height: 68svh; }
+  .me__blur { height: 42%; }
+  .lab__group { position: relative; left: auto; top: auto; translate: none; display: inline-block; margin: 0 var(--pad) 1.4vh; font-size: 0.7rem; }
+  .lab__track { padding-left: var(--pad); }
+}
