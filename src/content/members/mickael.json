@@ -1,35 +1,43 @@
 {
   "quote": "La technologie n'est pas juste un domaine d'étude, c'est un levier pour changer ma vie.",
-  "bio": "Passionné de technologies, curieux de tout ce que l'innovation peut offrir. Pour moi, la tech est un levier pour changer ma vie, apprendre chaque jour et construire quelque chose qui me dépasse. J'explore, j'expérimente, je me forme, avec l'envie de transformer cette passion en métier, en impact, en avenir.",
+  "bio": "Je suis développeur logiciel en formation. Je conçois, développe et déploie des solutions numériques : plateformes web en production, applications mobiles et outils d’IA.\n\nJe prends en charge tout le cycle de vie d’un logiciel, de l’analyse du besoin et de l’architecture jusqu’aux tests, à la configuration des serveurs et à la mise en production.\n\nMon socle technique : Python (Django, FastAPI), PHP et Laravel côté backend, Next.js côté interface. Je travaille sur des projets réels et je me confronte à des problèmes concrets en compétition.",
   "skills": [
     {
-      "group": "Langages & frameworks",
+      "group": "Backend et Frontend",
       "items": [
         "Python",
-        "JavaScript",
-        "PHP",
         "Django",
+        "FastAPI",
+        "PHP",
         "Laravel",
-        "HTML/CSS"
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Next.js"
       ]
     },
     {
-      "group": "Données & architecture",
+      "group": "Conception des systèmes d’infor",
       "items": [
-        "MySQL",
-        "API REST",
-        "MVC / MVT",
+        "UML",
         "MERISE"
       ]
     },
     {
-      "group": "Outils",
+      "group": "Environnement et outils",
       "items": [
-        "Git / GitHub",
         "Linux",
-        "Google Cloud",
-        "Postman",
-        "VS Code"
+        "Git",
+        "GitHub",
+        "Docker"
+      ]
+    },
+    {
+      "group": "IA et Machine Learning",
+      "items": [
+        "Machine Learning",
+        "Deep Learning",
+        "Conception de modèles"
       ]
     }
   ],
