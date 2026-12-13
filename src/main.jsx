@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/inter';
 import './styles/main.css';
+import { BrowserRouter } from 'react-router';
 import App from './App';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>
 );

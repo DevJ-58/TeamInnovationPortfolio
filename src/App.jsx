@@ -1,33 +1,49 @@
 import { useEffect, useState } from 'react';
-import Intro from './components/Intro';
+import { Routes, Route, useLocation } from 'react-router';
 import Nav from './components/Nav';
-import Hero from './components/Hero';
-import Chapter01 from './components/Chapter01';
 import Cursor from './components/Cursor';
+import Home from './pages/Home';
+import MemberPage from './components/MemberPage';
 import { syncThemeMeta } from './components/ThemeToggle';
-import { initLenis } from './lib/lenis';
+import { initLenis, getLenis, scrollToTarget } from './lib/lenis';
 import { ScrollTrigger } from './lib/gsap';
 
 export default function App() {
-  const [entered, setEntered] = useState(false);
   const [solidNav, setSolidNav] = useState(false);
+  const { pathname } = useLocation();
 
-  useEffect(() => { initLenis(); syncThemeMeta(); }, []);
+  useEffect(() => {
+    initLenis(); syncThemeMeta();
+    // les ancres internes passent par le défilement doux
+    const onClick = (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented) return;
+      e.preventDefault();
+      scrollToTarget(a.getAttribute('href'));
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 
-  const onDone = () => {
-    document.body.classList.remove('is-loading');
-    initLenis()?.start();
-    ScrollTrigger.refresh();
-  };
+  // changement de page : on repart du haut
+  useEffect(() => {
+    if (pathname !== '/') {
+      document.body.classList.remove('is-loading');
+      const l = getLenis();
+      l ? l.scrollTo(0, { immediate: true }) : scrollTo(0, 0);
+      l?.start();
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    }
+  }, [pathname]);
 
   return (
     <>
-      <Intro onReveal={() => setEntered(true)} onDone={onDone} />
       <Nav solid={solidNav} />
-      <main>
-        <Hero entered={entered} />
-        <Chapter01 onSolidNav={setSolidNav} />
-      </main>
+      <Routes>
+        <Route path="/" element={<Home onSolidNav={setSolidNav} />} />
+        <Route path="/equipe/:id" element={<MemberPage />} />
+        <Route path="*" element={<Home onSolidNav={setSolidNav} />} />
+      </Routes>
       <Cursor />
     </>
   );
