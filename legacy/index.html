@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Innovation - Portfolio Professionnel</title>
+    <link rel="stylesheet" href="team.css">
+    
+    <!-- Google Fonts - Professional Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header id="header">
+        <nav class="nav-container">
+            <a href="#home" class="nav-logo">
+                <img src="logo.png" alt="Team Innovation Logo" class="logo-image">
+                <span class="logo-text">Team Innovation</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link" data-nav="home">Accueil</a></li>
+                <li><a href="#team" class="nav-link" data-nav="team">Équipe</a></li>
+                <li><a href="#projects" class="nav-link" data-nav="projects">Projets</a></li>
+                <li><a href="#about" class="nav-link" data-nav="about">À propos</a></li>
+            </ul>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                <i data-lucide="moon"></i>
+            </button>
+            <button class="menu-toggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Page d'accueil -->
+    <div id="home-page" class="page-active">
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-background">
+                <div class="grid-pattern"></div>
+                <div class="gradient-orb orb-1"></div>
+                <div class="gradient-orb orb-2"></div>
+            </div>
+            <div class="container hero-content">
+                <div class="hero-badge">
+                    <i data-lucide="award"></i>
+                    <span>Hackathon Winners</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-line">Building the</span>
+                    <span class="title-line accent">Future of Tech</span>
+                </h1>
+                <p class="hero-description">
+                    Une équipe de développeurs passionnés, créatifs et déterminés à transformer des idées innovantes en solutions concrètes lors de hackathons et projets collaboratifs.
+                </p>
+                <div class="hero-cta">
+                    <a href="#team" class="btn btn-primary">
+                        <span>Découvrir l'équipe</span>
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                    <a href="#projects" class="btn btn-secondary">
+                        <span>Nos projets</span>
+                        <i data-lucide="folder"></i>
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">5</span>
+                            <span class="stat-label">Membres</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i data-lucide="trophy"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">2</span>
+                            <span class="stat-label">Hackathons</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i data-lucide="code-2"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">4+</span>
+                            <span class="stat-label">Projets</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="team" class="section team-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">
+                        <i data-lucide="users"></i>
+                        Notre équipe
+                    </span>
+                    <h2 class="section-title">Les talents qui font la différence</h2>
+                    <p class="section-description">
+                        Une synergie de compétences complémentaires au service de l'innovation
+                    </p>
+                </div>
+                
+                <div class="team-grid">
+                    <!-- Member 1 -->
+                    <article class="member-card" data-member="member1">
+                        <div class="member-image">
+                            <img src="membre1.jpg" alt="Diomande Mickael" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Diomande Mickael</h3>
+                            <p class="member-role">
+                                <i data-lucide="terminal"></i>
+                                Développeur Back-end & IA
+                            </p>
+                            <p class="member-bio">
+                                Spécialiste en développement back-end avec expertise en intelligence artificielle et APIs REST.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">Python</span>
+                                <span class="skill-tag">Django</span>
+                                <span class="skill-tag">Laravel</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Member 2 -->
+                    <article class="member-card" data-member="member2">
+                        <div class="member-image">
+                            <img src="fred2.jpg" alt="Frejus Kouadio" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Frejus Kouadio</h3>
+                            <p class="member-role">
+                                <i data-lucide="palette"></i>
+                                UI/UX Designer
+                            </p>
+                            <p class="member-bio">
+                                Designer passionné créant des interfaces modernes, intuitives et centrées sur l'expérience utilisateur.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">Figma</span>
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">HTML/CSS</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Member 3 -->
+                    <article class="member-card" data-member="member3">
+                        <div class="member-image">
+                            <img src="membre3.jpeg" alt="Honorable Djeke" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Djeke Koffi Kan Christ David</h3>
+                            <p class="member-role">
+                                <i data-lucide="database"></i>
+                                Spécialiste Base de Données
+                            </p>
+                            <p class="member-bio">
+                                Expert en conception et gestion de bases de données, garantissant performance et sécurité.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">MySQL</span>
+                                <span class="skill-tag">Firebase</span>
+                                <span class="skill-tag">PHP</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Member 4 -->
+                    <article class="member-card" data-member="member4">
+                        <div class="member-image">
+                            <img src="membre4.jpeg" alt="N'guesssan Moaye" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">N'guesssan Moaye</h3>
+                            <p class="member-role">
+                                <i data-lucide="server"></i>
+                                Développeur Back-end
+                            </p>
+                            <p class="member-bio">
+                                Développeuse passionnée par les technologies web et l'architecture back-end robuste.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">PHP</span>
+                                <span class="skill-tag">MySQL</span>
+                                <span class="skill-tag">JavaScript</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Member 5 -->
+                    <article class="member-card" data-member="member5">
+                        <div class="member-image">
+                            <img src="lasme.jpeg" alt="Lasme Yeble Samuela" loading="lazy">
+                            <div class="member-overlay">
+                                <span class="view-profile">
+                                    Voir le profil
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Lasme Yeble Samuela</h3>
+                            <p class="member-role">
+                                <i data-lucide="layout"></i>
+                                Développeuse Front-end & Base de données
+                            </p>
+                            <p class="member-bio">
+                                Étudiante en génie logiciel, curieuse et audacieuse, passionnée par le front-end et les bases de données.
+                            </p>
+                            <div class="member-skills">
+                                <span class="skill-tag">HTML/CSS</span>
+                                <span class="skill-tag">JavaScript</span>
+                                <span class="skill-tag">MySQL</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="section projects-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">
+                        <i data-lucide="rocket"></i>
+                        Nos réalisations
+                    </span>
+                    <h2 class="section-title">Projets qui font la différence</h2>
+                </div>
+
+                <div class="project-featured">
+                    <div class="project-content">
+                        <div class="project-tags">
+                            <span class="tag">IA</span>
+                            <span class="tag">Santé</span>
+                            <span class="tag">Hackathon</span>
+                        </div>
+                        <h3 class="project-title">SanteAI</h3>
+                        <p class="project-description">
+                            Assistant intelligent développé lors du Hackathon AbiHack Google 2025. Utilise l'IA pour améliorer la prise en charge des patients dans les services médicaux, automatiser les tâches administratives et fournir des recommandations basées sur Google AI.
+                        </p>
+                        <div class="project-details">
+                            <div class="detail-item">
+                                <i data-lucide="calendar"></i>
+                                <span>Juillet 2025</span>
+                            </div>
+                            <div class="detail-item">
+                                <i data-lucide="users"></i>
+                                <span>5 développeurs</span>
+                            </div>
+                            <div class="detail-item">
+                                <i data-lucide="award"></i>
+                                <span>Hackathon Winner</span>
+                            </div>
+                        </div>
+                        <div class="project-tech">
+                            <span class="tech-item">Google AI</span>
+                            <span class="tech-item">Python</span>
+                            <span class="tech-item">Django</span>
+                            <span class="tech-item">React</span>
+                            <span class="tech-item">Firebase</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <a href="https://devpost.com/software/santeai" target="_blank" class="project-link-overlay" title="Voir le projet">
+                            <i data-lucide="external-link"></i>
+                        </a>
+                        <div class="project-mockup">
+                            <img src="santeAI.PNG" alt="Aperçu SanteAI" class="project-image">
+                            
+                            <!-- <div class="project-mockup-placeholder">
+                                <i data-lucide="sparkles"></i>
+                                <span>SanteAI Preview</span>
+                            </div> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section about-section">
+            <div class="container">
+                <div class="about-grid">
+                    <div class="about-content">
+                        <span class="section-badge">
+                            <i data-lucide="heart"></i>
+                            Notre mission
+                        </span>
+                        <h2 class="section-title">Innovation par la passion</h2>
+                        <p class="about-text">
+                            Team Innovation, c'est avant tout une équipe de jeunes passionnés par la technologie, curieux et motivés à faire la différence. Même si nous sommes encore en début de parcours, nous croyons en la force de la collaboration, de la créativité et de l'apprentissage continu.
+                        </p>
+                        <p class="about-text">
+                            Chaque hackathon est pour nous une opportunité unique de nous dépasser, de découvrir de nouvelles compétences, et surtout, de transformer nos idées en solutions concrètes. Nous ne sommes peut-être pas encore des experts, mais nous avons ce que les grandes idées exigent : l'envie d'apprendre, le courage de créer, et la passion de bâtir.
+                        </p>
+                        <div class="about-values">
+                            <div class="value-item">
+                                <i data-lucide="lightbulb"></i>
+                                <h4>Innovation</h4>
+                                <p>Nous repoussons les limites du possible</p>
+                            </div>
+                            <div class="value-item">
+                                <i data-lucide="handshake"></i>
+                                <h4>Collaboration</h4>
+                                <p>L'union fait la force de notre équipe</p>
+                            </div>
+                            <div class="value-item">
+                                <i data-lucide="target"></i>
+                                <h4>Excellence</h4>
+                                <p>Nous visons toujours plus haut</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <div class="stat-card-icon">
+                                <i data-lucide="code"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-card-number" data-count="5">0</h3>
+                                <p class="stat-card-label">Technologies maîtrisées</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-card-number" data-count="2">0</h3>
+                                <p class="stat-card-label">Hackathons participés</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">
+                                <i data-lucide="check-circle"></i>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-card-number" data-count="4">0</h3>
+                                <p class="stat-card-label">Projets réalisés</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section section" id="contact">
+            <div class="container">
+                <div class="cta-grid">
+                    <!-- Left: text -->
+                    <div class="cta-text">
+                        <span class="section-badge">
+                            <i data-lucide="send"></i>
+                            Contact
+                        </span>
+                        <h2 class="cta-title">Prêts à innover ensemble ?</h2>
+                        <p class="cta-description">
+                            Contactez-nous pour collaborer sur votre prochain 
+                            projet ou hackathon. Nous répondons sous 24h.
+                        </p>
+                        <div class="cta-info-items">
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="mail"></i>
+                                </div>
+                                <span>teaminnovation225@gmail.com</span>
+                            </div>
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="map-pin"></i>
+                                </div>
+                                <span>Yamoussoukro, Côte d'Ivoire</span>
+                            </div>
+                            <div class="cta-info-item">
+                                <div class="cta-info-icon">
+                                    <i data-lucide="code-2"></i>
+                                </div>
+                                <span>Disponibles pour hackathons & projets</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: form -->
+                    <div class="cta-form-wrapper">
+                        <div class="contact-form-card">
+                            <div id="form-success" class="form-success" 
+                                 style="display:none;">
+                                <i data-lucide="check-circle"></i>
+                                <p>Message envoyé avec succès ! 
+                                   Nous vous répondrons sous 24h.</p>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-name">
+                                    Nom complet
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="contact-name" 
+                                    class="form-input" 
+                                    placeholder="Votre nom"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-email">
+                                    Email
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="contact-email" 
+                                    class="form-input" 
+                                    placeholder="votre@email.com"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-subject">
+                                    Sujet
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="contact-subject" 
+                                    class="form-input" 
+                                    placeholder="Collaboration / Hackathon / Projet..."
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-message">
+                                    Message
+                                </label>
+                                <textarea 
+                                    id="contact-message" 
+                                    class="form-input form-textarea" 
+                                    placeholder="Décrivez votre projet ou votre idée..."
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                            <button 
+                                id="contact-submit" 
+                                class="btn btn-primary btn-full"
+                                type="button"
+                            >
+                                <span>Envoyer le message</span>
+                                <i data-lucide="send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Pages membres individuelles -->
+    <div id="member1-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="membre1.jpg" alt="Diomande Mickael">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">Diomande Mickael</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="terminal"></i>
+                            Développeur Back-end & IA
+                        </p>
+                        <blockquote class="member-quote">
+                            "La technologie n'est pas juste un domaine d'étude, c'est un levier pour changer ma vie"
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="https://termuxdev.netlify.app/" target="_blank" class="btn btn-primary" style="background-color:white; color:#3b82f6; border:1px solid #3b82f6;">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/TermuxDev" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/keuwe-micka%C3%ABl-diomand%C3%A9-a17387392/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:keuwemichael@gmail.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <!-- Biographie -->
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Je suis un passionné de technologies, curieux de tout ce que l'innovation peut offrir. Pour moi, la tech n'est pas juste un domaine d'étude, c'est un levier pour changer ma vie, apprendre chaque jour, et construire quelque chose qui me dépasse. J'explore, j'expérimente, je me forme, avec l'envie de transformer cette passion en métier, en impact, en avenir. Ce hackathon est pour moi une étape de plus dans ce parcours : apprendre, créer, rencontrer, et avancer.
+                        </p>
+                    </section>
+
+                    <!-- Compétences Techniques -->
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Langages & Frameworks</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">Python</span>
+                                    <span class="skill-badge">JavaScript</span>
+                                    <span class="skill-badge">PHP</span>
+                                    <span class="skill-badge">Django</span>
+                                    <span class="skill-badge">Laravel</span>
+                                    <span class="skill-badge">HTML/CSS</span>
+                                </div>
+                            </div>
+                            <div class="skill-category">
+                                <h4>Base de données & Architecture</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">MySQL</span>
+                                    <span class="skill-badge">API REST</span>
+                                    <span class="skill-badge">MVC/MVT</span>
+                                    <span class="skill-badge">MERISE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Outils -->
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils de Développement</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="terminal"></i>
+                                <span>Linux</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="cloud"></i>
+                                <span>Google Cloud</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="box"></i>
+                                <span>Postman</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-text"></i>
+                                <span>MS Office</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Réalisations -->
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Lead Developer & IA Developer</h3>
+                                <p>Assistant IA pour la prise en charge dans les services médicaux. Projet développé lors du Hackathon AbiHack Google 2025 visant à créer un assistant intelligent pour améliorer la prise en charge des patients. Rôle : Lead Developer et Assistant Développeur Backend IA.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 4</span>
+                                    <span><i data-lucide="award"></i> Hackathon Winner</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="member2-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="fred1.jpg" alt="Frejus Kouadio" style="width: 100%; height: auto; object-fit: cover;">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">Frejus Kouadio</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="palette"></i>
+                            UI/UX Designer & Développeur Web
+                        </p>
+                        <blockquote class="member-quote">
+                            "Un bon design est invisible mais inoubliable"
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="https://devj-58.github.io/portfolio/" target="_blank" class="btn btn-primary" style="background-color:white; color:#3b82f6; border:1px solid brown;">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/devJ-58" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/frejus-kouadio-316238329" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:kouadiofrejus777.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Étudiant en génie logiciel et développeur web en formation. L'amour de l'esthétique me permet de donner un éclat vif à mes interfaces. Je conçois des expériences utilisateur modernes, intuitives et centrées sur l'utilisateur, avec une attention particulière portée aux détails visuels.
+                        </p>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Frontend</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">HTML/CSS</span>
+                                    <span class="skill-badge">JavaScript</span>
+                                    <span class="skill-badge">React.js</span>
+                                    <span class="skill-badge">Lenis.js</span>
+                                    <span class="skill-badge">Bootstrap</span>
+                                </div>
+                            </div>
+                            <div class="skill-category">
+                                <h4>Backend</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">PHP</span>
+                                    <span class="skill-badge">Laravel</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="figma"></i>
+                                <span>Figma</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="palette"></i>
+                                <span>Canva</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="presentation"></i>
+                                <span>PowerPoint</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-text"></i>
+                                <span>Word/Excel</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Frontend Developer</h3>
+                                <p>Conception et développement de l'interface utilisateur pour l'assistant médical IA. Création du design système, des composants React et de l'expérience utilisateur complète du projet.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="member3-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="membre3.jpeg" alt="Honorable Djeke">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">Djeke Koffi Kan Christ David</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="database"></i>
+                            developpeur Base de Données junior
+                        </p>
+                        <blockquote class="member-quote">
+                            "Les données bien structurées sont la fondation de toute application performante"
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="https://honorabledjeke.github.io/portfolio/" target="_blank" class="btn btn-primary">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/david-dev225" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/david-djek-ab431833b" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:daviddjek4@gmail.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Développeur spécialisé en gestion de bases de données. Passionné par l'organisation et la structuration des données, je maîtrise les concepts fondamentaux des systèmes de gestion de bases de données et travaille à optimiser les performances des applications.
+                        </p>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Base de données</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">MySQL</span>
+                                    <span class="skill-badge">Firebase</span>
+                                    <span class="skill-badge">Modélisation</span>
+                                    <span class="skill-badge">Optimisation</span>
+                                </div>
+                            </div>
+                            <div class="skill-category">
+                                <h4>Développement</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">HTML/CSS/JS</span>
+                                    <span class="skill-badge">PHP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="server"></i>
+                                <span>WAMP</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Database Architect</h3>
+                                <p>Conception et gestion de la base de données pour l'assistant médical IA. Mise en place de la structure de données, optimisation des requêtes et garantie de la performance du système.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="member4-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="membre4.jpeg" alt="N'guesssan Moaye">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">N'guesssan Moaye</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="server"></i>
+                            Développeur Back-end
+                        </p>
+                        <blockquote class="member-quote">
+                            "Je ne recule devant aucun défi. Car chaque ligne de code est une victoire sur l'inconnu"
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="moaye.portfolio" target="_blank" class="btn btn-primary">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/JemimaNguess" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/jemima-n-guessan-68a88b368" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:jemimaoceannguessan@gmail.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Étudiante curieuse et motivée, toujours prête à apprendre et à relever de nouveaux défis dans le domaine du numérique. Je m'investis activement dans mes projets académiques et personnels, avec l'objectif de devenir une développeuse back-end compétente. En parallèle, je nourris un intérêt croissant pour l'IA et la CyberSécurité.
+                        </p>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Développement</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">HTML/CSS/JS</span>
+                                    <span class="skill-badge">PHP</span>
+                                    <span class="skill-badge">MySQL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Backend Developer</h3>
+                                <p>Développement back-end pour l'assistant médical IA. Contribution à l'architecture serveur et à l'intégration des fonctionnalités IA du projet.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member 5 Page -->
+    <div id="member5-page" class="member-page">
+        <button class="back-btn">
+            <i data-lucide="arrow-left"></i>
+            <span>Retour</span>
+        </button>
+        
+        <div class="member-hero-section">
+            <div class="container">
+                <div class="member-hero-grid">
+                    <div class="member-hero-image">
+                        <img src="lasme.jpeg" alt="Lasme Yeble Samuela">
+                    </div>
+                    <div class="member-hero-info">
+                        <h1 class="member-hero-name">Lasme Yeble Samuela</h1>
+                        <p class="member-hero-role">
+                            <i data-lucide="layout"></i>
+                            Développeuse Front-end & Base de données
+                        </p>
+                        <blockquote class="member-quote">
+                            "Le génie logiciel est pour moi une équation : logique + créativité = solutions innovantes."
+                        </blockquote>
+                        <div class="member-hero-actions">
+                            <a href="https://lysdev-portfolio.netlify.app" target="_blank" class="btn btn-primary">
+                                <span>Portfolio</span>
+                                <i data-lucide="external-link"></i>
+                            </a>
+                            <div class="member-social">
+                                <a href="https://github.com/LASME-YEBLE" target="_blank" class="social-link">
+                                    <i data-lucide="github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/samuela-lasme-5b91763b9" target="_blank" class="social-link">
+                                    <i data-lucide="linkedin"></i>
+                                </a>
+                                <a href="mailto:lasmesamuela09@gmail.com" class="social-link">
+                                    <i data-lucide="mail"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-details-section">
+            <div class="container">
+                <div class="details-grid">
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="user"></i>
+                            <h2>Biographie</h2>
+                        </div>
+                        <p class="detail-text">
+                            Étudiante en informatique, option génie logiciel, curieuse et audacieuse. Je m'efforce continuellement d'améliorer mes compétences afin de concevoir des solutions performantes et innovantes. Je conçois des applications web et explore l'intelligence artificielle avec un objectif clair : créer des outils utiles, performants et accessibles à tous.
+                        </p>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="code-2"></i>
+                            <h2>Compétences Techniques</h2>
+                        </div>
+                        <div class="skills-list">
+                            <div class="skill-category">
+                                <h4>Front-end</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">HTML</span>
+                                    <span class="skill-badge">CSS</span>
+                                    <span class="skill-badge">JavaScript</span>
+                                </div>
+                            </div>
+                            <div class="skill-category">
+                                <h4>Base de données</h4>
+                                <div class="skill-items">
+                                    <span class="skill-badge">PHP</span>
+                                    <span class="skill-badge">MySQL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <i data-lucide="wrench"></i>
+                            <h2>Outils</h2>
+                        </div>
+                        <div class="tools-grid">
+                            <div class="tool-item">
+                                <i data-lucide="git-branch"></i>
+                                <span>Git/GitHub</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="file-code"></i>
+                                <span>VSCode</span>
+                            </div>
+                            <div class="tool-item">
+                                <i data-lucide="pen-tool"></i>
+                                <span>Figma</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card full-width">
+                        <div class="detail-header">
+                            <i data-lucide="award"></i>
+                            <h2>Réalisations</h2>
+                        </div>
+                        <div class="achievement-card">
+                            <div class="achievement-badge">
+                                <i data-lucide="trophy"></i>
+                            </div>
+                            <div class="achievement-content">
+                                <h3>SanteAI - Front-end & Base de données</h3>
+                                <p>Contribution au développement front-end et à la gestion de la base de données pour l'assistant médical IA SanteAI.</p>
+                                <div class="achievement-meta">
+                                    <span><i data-lucide="calendar"></i> Janvier 2025</span>
+                                    <span><i data-lucide="users"></i> Équipe de 5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img src="logo.png" alt="Team Innovation Logo" class="footer-logo-image">
+                        <span>Team Innovation</span>
+                    </div>
+                    <p>Construire l'avenir de la technologie, un projet à la fois.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="#home">Accueil</a></li>
+                        <li><a href="#team">Équipe</a></li>
+                        <li><a href="#projects">Projets</a></li>
+                        <li><a href="#about">À propos</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>Contact</h4>
+                    <p>Intéressé par une collaboration ?</p>
+                    <a href="mailto:teaminnovation225@gmail.com" class="footer-cta">Contactez-nous</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Team Innovation. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="team.js"></script>
+</body>
+</html>
