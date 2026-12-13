@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team Innovation — Entrez dans notre monde</title>
-  <meta name="description" content="Team Innovation : cinq étudiants développeurs d'Abidjan, lauréats de l'Aduti Hackathon 2026. Entrez dans notre monde." />
+  <meta name="description" content="Team Innovation : cinq étudiants développeurs de Côte d'Ivoire, lauréats de l'Aduti Hackathon 2026. Entrez dans notre monde." />
   <meta name="theme-color" content="#1C2430" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>
@@ -15,110 +15,11 @@
       document.documentElement.dataset.theme = t;
     })();
   </script>
-  <script type="module" src="/src/main.js"></script>
+  
 </head>
 <body class="is-loading">
-  <!-- ============ INTRO : le trait se dessine, le point ouvre le monde ============ -->
-  <div class="intro" id="intro" aria-hidden="true">
-    <svg class="intro__logo" viewBox="0 0 256 256">
-      <g transform="translate(10 4)">
-        <path class="intro__stroke" pathLength="1" d="M96 40V164A40 40 0 0 0 176 164V96" />
-        <path class="intro__stroke intro__stroke--bar" pathLength="1" d="M60 96H136" />
-        <circle class="intro__dot" cx="176" cy="48" r="18" />
-      </g>
-    </svg>
-    <p class="intro__label"><span>Team Innovation</span><span>Ouverture du monde</span></p>
-  </div>
-  <div class="wipe" id="wipe" aria-hidden="true"></div>
-
-  <!-- ============ NAVIGATION ============ -->
-  <header class="nav" id="nav">
-    <a href="#entree" class="nav__brand" aria-label="Team Innovation, accueil">
-      <svg class="logo" viewBox="0 0 256 256" aria-hidden="true">
-        <g transform="translate(10 4)"><g class="logo__stroke"><path d="M96 40V164A40 40 0 0 0 176 164V96" /><path d="M60 96H136" /></g><circle class="logo__dot" cx="176" cy="48" r="18" /></g>
-      </svg>
-      <span>team innovation</span>
-    </a>
-    <nav class="nav__links" aria-label="Navigation principale">
-      <a href="#chapitre-01" data-hover>Histoire</a>
-      <a href="#chapitre-01" data-hover>Équipe</a>
-      <a href="#chapitre-01" data-hover>Projets</a>
-      <a href="#chapitre-01" data-hover>Hackathons</a>
-      <a href="#chapitre-01" data-hover>Contact</a>
-    </nav>
-    <div class="nav__actions">
-      <button class="theme" id="theme-toggle" aria-label="Changer de mode clair / sombre" data-hover>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" class="theme__half" /></svg>
-      </button>
-      <button class="nav__menu" aria-label="Ouvrir le menu" data-hover><span></span><span></span></button>
-    </div>
-  </header>
-
-  <main id="main">
-    <!-- ============ SCÈNE 00 : L'ENTRÉE ============ -->
-    <section class="hero" id="entree" aria-label="Team Innovation">
-      <div class="hero__stage">
-        <div class="hero__world" id="world">
-          <div class="floor" aria-hidden="true"><div class="floor__grid"></div></div>
-
-          <h1 class="hero__title" data-depth="-0.6">
-            <span class="line line--team"><span class="word" id="w-team">Team</span></span>
-            <span class="line line--inno"><span class="word" id="w-inno">Innovation</span></span>
-          </h1>
-
-          <div class="hero__people" id="people" data-depth="0.35">
-            <img class="people people--mono"
-                 src="/src/assets/img/team-mono-1600.webp"
-                 srcset="/src/assets/img/team-mono-900.webp 900w, /src/assets/img/team-mono-1600.webp 1600w"
-                 sizes="(max-width: 800px) 140vw, 75vw"
-                 alt="Les cinq membres de Team Innovation, lauréats de l'Aduti Hackathon, posant avec leur chèque de vainqueurs"
-                 width="1599" height="1200" fetchpriority="high" decoding="async" />
-            <img class="people people--color" id="lens-img"
-                 src="/src/assets/img/team-color-1600.webp"
-                 srcset="/src/assets/img/team-color-900.webp 900w, /src/assets/img/team-color-1600.webp 1600w"
-                 sizes="(max-width: 800px) 140vw, 75vw"
-                 alt="" aria-hidden="true" width="1599" height="1200" decoding="async" />
-          </div>
-        </div>
-
-        <!-- Interface de la scène -->
-        <div class="hero__ui">
-          <p class="ui ui--chapter"><span class="ui__num">00</span><span>L'entrée</span></p>
-          <p class="ui ui--coords">5°19′N · 4°01′O<br />Abidjan, Côte d'Ivoire</p>
-          <p class="ui ui--intro">Cinq étudiants. Des nuits de code, des hackathons, des idées qui deviennent des produits. <strong>Entrez dans notre monde.</strong></p>
-          <a class="ui ui--cue" href="#chapitre-01" data-hover><span class="cue__line"></span><span>Défiler pour entrer</span></a>
-
-          <div class="badge" aria-label="Lauréats de l'Aduti Hackathon, INPHB 2026">
-            <svg viewBox="0 0 200 200" class="badge__ring" aria-hidden="true">
-              <defs><path id="badge-path" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1 -156 0" /></defs>
-              <text><textPath href="#badge-path" textLength="486">LAURÉATS · ADUTI HACKATHON · INPHB 2026 ·</textPath></text>
-            </svg>
-            <svg class="badge__logo" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(10 4)"><g class="logo__stroke"><path d="M96 40V164A40 40 0 0 0 176 164V96" /><path d="M60 96H136" /></g><circle class="logo__dot" cx="176" cy="48" r="18" /></g></svg>
-          </div>
-        </div>
-
-        <div class="lens" id="lens" aria-hidden="true"><span>couleur réelle</span></div>
-
-        <!-- Le portail vers le chapitre suivant -->
-        <div class="portal" id="portal" aria-hidden="true">
-          <div class="portal__inside">
-            <p class="portal__kicker"><span class="ui__num">01</span> L'étincelle</p>
-            <p class="portal__title">Tout commence<br />par une idée.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ SCÈNE 01 (aperçu — la suite se construit ensuite) ============ -->
-    <section class="chapter" id="chapitre-01">
-      <p class="chapter__kicker"><span class="ui__num">01</span> L'étincelle</p>
-      <p class="chapter__statement" id="statement">
-        Nous sommes Team Innovation : une équipe d'étudiants développeurs qui transforme chaque hackathon en terrain d'apprentissage, chaque échec en carburant, et chaque idée en produit réel.
-      </p>
-      <p class="chapter__note">Scène suivante en construction.</p>
-    </section>
-  </main>
-
-  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div id="root"></div>
+  <noscript>Team Innovation : cinq étudiants développeurs de Côte d'Ivoire, lauréats de l'Aduti Hackathon 2026.</noscript>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
