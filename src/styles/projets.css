@@ -141,7 +141,6 @@
 .kyc-tick path { fill: none; stroke: var(--pierre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 
 /* ---------- 04 · Allô Planteur ---------- */
-.ch--allo { overflow: clip; }
 .ap-vine { position: absolute; z-index: 2; right: 1vw; top: 90vh; width: clamp(80px, 9vw, 150px); height: auto; pointer-events: none; }
 .ap-vine__stem { fill: none; stroke: var(--violet); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
 .ap-vine__leaf { fill: var(--violet); transform-box: fill-box; transform-origin: 50% 50%; }
@@ -225,4 +224,29 @@
   .ap-fiche li { font-size: 0.85rem; }
   .ap-stats { grid-template-columns: 1fr; }
   .ap-vine { width: 54px; right: 0; }
+}
+
+/* ---------- Les captures ---------- */
+.gal { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2.4vw; }
+.gal figcaption { flex-basis: 100%; font-size: 0.85rem; opacity: 0.65; }
+.gal__phone { position: relative; flex: 1 1 0; max-width: 300px; padding: 10px; border-radius: 34px; background: var(--cf); box-shadow: 12px 12px 0 0 var(--violet); }
+.gal__phone img { display: block; width: 100%; height: auto; border-radius: 26px; }
+.gal__phone span { position: absolute; left: 50%; bottom: -2.4rem; translate: -50% 0; white-space: nowrap; font-weight: 600; font-size: 0.9rem; }
+.gal--phones { gap: 3vw; padding-bottom: 2.6rem; }
+.gal--phones .gal__phone:nth-child(2) { translate: 0 -6vh; }
+.gal__browser, .gal__report { border-radius: 20px; overflow: hidden; background: var(--cf); box-shadow: 14px 14px 0 0 var(--ardoise); }
+.gal__browser { flex: 3 1 0; }
+.gal__browser img, .gal__report img { display: block; width: 100%; height: auto; }
+.gal--kyc .gal__phone { flex: 0 1 220px; box-shadow: 12px 12px 0 0 var(--ardoise); }
+.gal__report { flex: 1 1 380px; background: #fff; box-shadow: 14px 14px 0 0 var(--violet); }
+.gal__report .shot__bar { color: var(--ardoise); background: #fff; border-bottom: 1px solid #e3e3e3; }
+.gal__report img { padding: 0.6rem; }
+@media (max-width: 900px) {
+  .gal { gap: 1rem; }
+  .gal--phones .gal__phone { padding: 5px; border-radius: 18px; box-shadow: 6px 6px 0 0 var(--violet); }
+  .gal--phones .gal__phone img { border-radius: 14px; }
+  .gal--phones .gal__phone:nth-child(2) { translate: 0 -3vh; }
+  .gal__phone span { font-size: 0.7rem; bottom: -1.8rem; }
+  .gal--kyc .gal__phone { display: none; }
+  .gal__browser, .gal__report { flex-basis: 100%; box-shadow: 8px 8px 0 0 var(--ardoise); }
 }

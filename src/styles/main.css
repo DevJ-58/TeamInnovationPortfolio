@@ -179,7 +179,7 @@ img { display: block; max-width: none; }
 .hero__endk { margin: 0 0 1.4vh; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); opacity: 0; }
 .hero__endt { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.06em; line-height: 0.86; font-size: clamp(3.4rem, 10vw, 12rem); }
 .hero__endm { display: block; overflow: hidden; padding-bottom: 0.06em; }
-.hero__endm > span { display: block; transform: translateY(110%); }
+.hero__endm > span { display: block; }
 .hero__endt em { font-style: normal; color: var(--accent); }
 
 /* Curseur */
@@ -385,9 +385,9 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
    ========================================================= */
 .portal {
   position: fixed; inset: 0; z-index: 150; visibility: hidden;
-  display: grid; place-items: center; pointer-events: none;
-  background: var(--violet); color: var(--pierre);
+  display: grid; place-items: center; pointer-events: none; color: var(--pierre);
 }
+.portal__in, .gate__in { position: relative; z-index: 2; }
 .portal__in { display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 0 var(--pad); }
 .portal__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--pierre); }
 .portal__glyph .glyph__line { stroke-width: 3; }
@@ -427,7 +427,7 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 .next__name { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.06em; line-height: 0.85; font-size: clamp(3.4rem, 12vw, 15rem); }
 
 /* =========================================================
-   LA PORTE DE FIN DE MONDE (au défilement) + PIED DE PAGE
+   LA PORTE DE FIN DE MONDE (au défilement)
    ========================================================= */
 .gate { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
 .gate__ghost {
@@ -439,12 +439,32 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 .gate__track, .gate__arc { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .gate__track { stroke: var(--line); }
 .gate__arc { stroke: var(--accent); stroke-dasharray: 1; stroke-linecap: round; }
-.gate__portal {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  background: var(--violet); color: var(--pierre); clip-path: circle(9vmin at 50% 50%);
-}
-[data-world='victoire'] .gate__portal { background: var(--ardoise); }
-.gate__in { display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 0 var(--pad); }
+/* Les pièces des transitions (une forme par monde) */
+.fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.fx__p { position: absolute; display: block; background: var(--violet); will-change: transform; }
+.fx--c-ardoise .fx__p { background: var(--ardoise); }
+[data-theme='dark'] .fx--c-ink .fx__p { background: var(--pierre); }
+[data-theme='light'] .fx--c-ink .fx__p { background: var(--ardoise); }
+[data-theme='dark'] .fx--c-ink ~ .portal__in, [data-theme='dark'] .fx--c-ink ~ .gate__in { color: var(--ardoise); }
+[data-theme='dark'] .fx--c-ink ~ * .glyph__node { fill: var(--pierre); }
+.fx--iris .fx__p { left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%; transform: scale(0); }
+.fx--orbit .fx__p { left: var(--x); top: var(--y); width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; border-radius: 50%; transform: scale(0); }
+.fx--orbit .fx__p:nth-child(1) { --x: 50%; --y: 18%; }
+.fx--orbit .fx__p:nth-child(2) { --x: 82%; --y: 40%; }
+.fx--orbit .fx__p:nth-child(3) { --x: 70%; --y: 82%; }
+.fx--orbit .fx__p:nth-child(4) { --x: 30%; --y: 82%; }
+.fx--orbit .fx__p:nth-child(5) { --x: 18%; --y: 40%; }
+.fx--road .fx__p { left: 0; width: 100%; height: calc(100% / 6 + 1px); transform: scaleX(0); }
+.fx--road .fx__p:nth-child(1) { top: 0; } .fx--road .fx__p:nth-child(2) { top: calc(100% / 6); }
+.fx--road .fx__p:nth-child(3) { top: calc(200% / 6); } .fx--road .fx__p:nth-child(4) { top: calc(300% / 6); }
+.fx--road .fx__p:nth-child(5) { top: calc(400% / 6); } .fx--road .fx__p:nth-child(6) { top: calc(500% / 6); }
+.fx--podium .fx__p { top: 0; height: 100%; width: calc(20% + 1px); transform: scaleY(0); }
+.fx--podium .fx__p:nth-child(1) { left: 0; } .fx--podium .fx__p:nth-child(2) { left: 20%; }
+.fx--podium .fx__p:nth-child(3) { left: 40%; } .fx--podium .fx__p:nth-child(4) { left: 60%; } .fx--podium .fx__p:nth-child(5) { left: 80%; }
+.fx--grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); }
+.fx--grid .fx__p { position: static; transform: scale(0); }
+.fx--curl .fx__p { left: 50%; top: 50%; width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; transform: translate(110vmax, 110vmax) rotate(45deg); }
+.gate__in { position: absolute; display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 0 var(--pad); }
 .gate__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--pierre); }
 .gate__glyph .glyph__line { stroke-width: 3; }
 .gate__glyph .glyph__node { fill: var(--violet); }
@@ -454,24 +474,6 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 .gate__to { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; }
 .gate__to a { color: var(--accent); }
 
-.foot { position: relative; padding: 14vh var(--pad) 0; border-top: 1px solid var(--line); overflow: hidden; }
-.foot__top { display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: 3vw; }
-.foot__logo { width: 64px; height: auto; }
-.foot__tag { margin: 1.6rem 0 0; max-width: 22ch; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(1.6rem, 2.6vw, 2.8rem); }
-.foot__tag em { font-style: normal; color: var(--accent); }
-.foot__col { display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.95rem; }
-.foot__col p { margin: 0; }
-.foot__col a { width: fit-content; transition: color 0.3s, transform 0.5s var(--ease-out); }
-.foot__col a:hover { color: var(--accent); transform: translateX(6px); }
-.foot__h { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem !important; }
-.foot__h--gap { margin-top: 1.4rem !important; }
-.foot__n { font-family: var(--font-display); font-weight: 700; color: var(--accent); margin-right: 0.6rem; font-size: 0.85em; }
-.foot__word {
-  margin: 10vh 0 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.065em; line-height: 0.78;
-  font-size: 12.9vw; white-space: nowrap; color: var(--fg); translate: -0.04em 0;
-}
-.foot__legal { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 1.4rem 0 6rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
-[data-world='victoire'] .foot__n, [data-world='victoire'] .foot__tag em { color: var(--pierre); }
 
 /* =========================================================
    RESPONSIVE
@@ -502,9 +504,6 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
   .atlas__name { font-size: 1.45rem; }
   .atlas__line { font-size: 0.75rem; }
   .atlas__foot span { display: none; }
-  .foot__top { grid-template-columns: 1fr 1fr; row-gap: 3rem; }
-  .foot__brand { grid-column: 1 / -1; }
-  .foot__legal { flex-direction: column; }
   .gate__hint { bottom: 6.5rem; }
 }
 
@@ -516,3 +515,6 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 /* Fond vivant des mondes */
 .world-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
 .dim { z-index: 1; }
+@media (orientation: portrait) {
+  .fx--grid { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(8, 1fr); }
+}

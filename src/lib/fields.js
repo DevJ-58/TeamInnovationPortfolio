@@ -109,15 +109,15 @@ export class Field {
         const a = N[i], b = N[j];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < D) {
-          ctx.globalAlpha = (1 - d / D) * 0.22;
-          if (a.big || b.big) { ctx.strokeStyle = this.ac; ctx.globalAlpha *= 2.4; }
+          ctx.globalAlpha = (1 - d / D) * 0.1;
+          if (a.big || b.big) { ctx.strokeStyle = this.ac; ctx.globalAlpha *= 2; }
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           ctx.strokeStyle = this.fg;
         }
       }
     }
     for (const n of N) {
-      ctx.globalAlpha = n.big ? 0.9 : 0.35;
+      ctx.globalAlpha = n.big ? 0.45 : 0.16;
       ctx.fillStyle = n.big ? this.ac : this.fg;
       ctx.beginPath(); ctx.arc(n.x, n.y, n.rad, 0, Math.PI * 2); ctx.fill();
     }
@@ -126,8 +126,8 @@ export class Field {
 
   terrain(ctx, w, h) {
     const rows = this.mobile ? 22 : 34, cols = this.mobile ? 50 : 90;
-    const top = h * 0.32, gap = (h * 0.78) / rows, t = this.t * 0.5;
-    const amp = 46 + this.energy * 60;
+    const top = h * 0.66, gap = (h * 0.4) / rows, t = this.t * 0.5;
+    const amp = 30 + this.energy * 40;
     for (let r = 0; r < rows; r++) {
       const y0 = top + r * gap;
       ctx.beginPath();
@@ -141,7 +141,7 @@ export class Field {
       ctx.lineTo(w, h + 10); ctx.lineTo(0, h + 10); ctx.closePath();
       ctx.fillStyle = this.bg; ctx.globalAlpha = 1; ctx.fill();
       ctx.strokeStyle = r % 7 === 3 ? this.ac : this.fg;
-      ctx.globalAlpha = r % 7 === 3 ? 0.85 : 0.22;
+      ctx.globalAlpha = r % 7 === 3 ? 0.4 : 0.1;
       ctx.lineWidth = r % 7 === 3 ? 1.6 : 1;
       ctx.stroke();
     }
@@ -156,7 +156,7 @@ export class Field {
       d.s += (target - d.s) * 0.12;
       const off = d.s * 16;
       const x = d.x + (dist ? (dx / dist) * off : 0), y = d.y + (dist ? (dy / dist) * off : 0) + Math.sin(this.t * 1.4 + d.x * 0.02) * this.energy * 6;
-      ctx.globalAlpha = 0.22 + d.s * 0.78;
+      ctx.globalAlpha = 0.1 + d.s * 0.6;
       ctx.fillStyle = d.s > 0.25 ? this.ac : this.fg;
       ctx.beginPath(); ctx.arc(x, y, 1.3 + d.s * 3.2, 0, Math.PI * 2); ctx.fill();
     }
@@ -169,13 +169,13 @@ export class Field {
     ctx.lineWidth = 1.2;
     for (let i = 0; i < n; i++) {
       const p = (t + i / n) % 1;
-      ctx.globalAlpha = (1 - p) * 0.3;
+      ctx.globalAlpha = (1 - p) * 0.14;
       ctx.strokeStyle = i % 3 === 0 ? this.ac : this.fg;
       ctx.beginPath(); ctx.arc(cx, cy, p * max, 0, Math.PI * 2); ctx.stroke();
     }
     // le balayage
     const a = this.t * 0.5;
-    ctx.globalAlpha = 0.18; ctx.strokeStyle = this.ac; ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.08; ctx.strokeStyle = this.ac; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * max, cy + Math.sin(a) * max); ctx.stroke();
     ctx.globalAlpha = 1;
   }

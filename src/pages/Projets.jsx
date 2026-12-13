@@ -5,6 +5,13 @@ import { projects } from '../data/projects';
 import Next from '../components/Next';
 import WorldBg from '../components/WorldBg';
 import Glyph from '../components/Glyph';
+import adRecord from '../assets/img/projects/autodiag-record.webp';
+import adResult from '../assets/img/projects/autodiag-result.webp';
+import adSain from '../assets/img/projects/autodiag-sain.webp';
+import kycDesk from '../assets/img/projects/kyc-desktop.webp';
+import kycMob from '../assets/img/projects/kyc-mobile.webp';
+import alloDiag from '../assets/img/projects/allo-diagnostic.webp';
+import alloFiltre from '../assets/img/projects/allo-filtre.webp';
 import '../styles/projets.css';
 
 const [santeai, autodiag, kyc, allo] = projects;
@@ -102,6 +109,14 @@ export default function Projets() {
       gsap.fromTo(ch.querySelectorAll('.ch__facts > *'), { opacity: 0, y: 40 }, {
         opacity: 1, y: 0, stagger: 0.08, duration: 1, ease: 'expo.out',
         scrollTrigger: { trigger: ch.querySelector('.ch__facts'), start: 'top 75%', toggleActions: 'play none none reverse' },
+      });
+    });
+
+    // Les captures arrivent l'une après l'autre
+    q('.gal').forEach((g) => {
+      gsap.fromTo(g.querySelectorAll('.gal__phone, .gal__browser, .gal__report'), { y: 120, rotate: (i) => (i % 2 ? 4 : -4), opacity: 0 }, {
+        y: 0, rotate: 0, opacity: 1, stagger: 0.12, duration: 1.2, ease: 'expo.out',
+        scrollTrigger: { trigger: g, start: 'top 85%', toggleActions: 'play none none reverse' },
       });
     });
 
@@ -266,7 +281,14 @@ export default function Projets() {
               <p className="ad-res__reco">Recommandation : faites contrôler le moteur par un mécanicien.</p>
             </div>
           </section>
-          <Facts p={autodiag} />
+          <Facts p={autodiag}>
+            <figure className="gal gal--phones">
+              {[[adRecord, "L'enregistrement"], [adResult, 'Une anomalie'], [adSain, 'Un moteur sain']].map(([src, c]) => (
+                <div className="gal__phone" key={c}><img src={src} alt={`AutoDiag Sonore : ${c.toLowerCase()}`} loading="lazy" /><span>{c}</span></div>
+              ))}
+              <figcaption>L'interface web du projet, rendue depuis son code. Résultats de démonstration.</figcaption>
+            </figure>
+          </Facts>
         </div>
 
         {/* 03 — Agent KYC */}
@@ -304,7 +326,13 @@ export default function Projets() {
               ))}
             </ul>
           </section>
-          <Facts p={kyc} />
+          <Facts p={kyc}>
+            <figure className="gal gal--kyc">
+              <div className="gal__browser"><p className="shot__bar"><span /><span /><span /><b>agent kyc · démo</b></p><img src={kycDesk} alt="Agent KYC : l'écran de capture, avant d'activer la caméra" loading="lazy" /></div>
+              <div className="gal__phone"><img src={kycMob} alt="Agent KYC sur mobile" loading="lazy" /></div>
+              <figcaption>L'interface de l'agent, rendue depuis son code : la caméra à gauche, les contrôles à droite.</figcaption>
+            </figure>
+          </Facts>
         </div>
 
         {/* 04 — Allô Planteur */}
@@ -354,6 +382,11 @@ export default function Projets() {
               <div><dt>11</dt><dd>états reconnus, maladies et plantes saines</dd></div>
               <div><dt>≈ 96 %</dt><dd>de bons diagnostics sur le jeu de test</dd></div>
             </dl>
+            <figure className="gal gal--reports">
+              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>diagnostic · 11 classes · 495 images de test</b></p><img src={alloDiag} alt="Rapport d'évaluation du modèle de diagnostic : précision par maladie" loading="lazy" /></div>
+              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>filtre de culture · 300 images de test</b></p><img src={alloFiltre} alt="Rapport d'évaluation du filtre de culture" loading="lazy" /></div>
+              <figcaption>Les rapports d'entraînement des deux modèles, tels que sortis par l'équipe.</figcaption>
+            </figure>
           </Facts>
         </div>
 

@@ -5,6 +5,8 @@ import { setPortalHandler, setEntering, setPortalBusy, setLandAtEnd } from '../l
 import { getLenis } from '../lib/lenis';
 import { dimensionOf } from '../data/dimensions';
 import Glyph from './Glyph';
+import Fx from './Fx';
+import { fxOf, cover, reveal, arrive } from '../lib/transitions';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,6 +32,7 @@ export default function Portal() {
   const busy = useRef(false);
   const [dim, setDim] = useState(dimensionOf('/'));
   const [label, setLabel] = useState(null);
+  const [from, setFrom] = useState('entree');
 
   useEffect(() => {
     setPortalHandler(async (to, { x, y, title, covered = false, land } = {}) => {
@@ -38,7 +41,7 @@ export default function Portal() {
       const d = dimensionOf(to);
       const el = ref.current;
       busy.current = true; setPortalBusy(true);
-      setDim(d); setLabel(title || d.name);
+      setDim(d); setLabel(title || d.name); setFrom(dimensionOf(location.pathname).id);
       getLenis()?.stop();
       setLandAtEnd(land === 'end');
 
@@ -49,20 +52,19 @@ export default function Portal() {
         return;
       }
 
-      // 1. Ouverture
-      await frame();
+      // 1. Le monde visé ferme l'écran à sa manière
+      await frame(); await frame();
+      const { kind } = fxOf(d.id);
+      const pieces = el.querySelectorAll('.fx__p');
+      const labels = el.querySelectorAll('.portal__in > *');
+      gsap.set(el, { visibility: 'visible' });
       if (covered) {
-        gsap.set(el, { visibility: 'visible', clipPath: 'circle(150% at 50% 50%)' });
-        gsap.set('.portal__in > *', { opacity: 1, yPercent: 0, scale: 1 });
+        cover(gsap.timeline({ paused: true }), pieces, kind).progress(1);
+        gsap.set(labels, { opacity: 1, yPercent: 0, scale: 1 });
       } else {
-        const px = x ?? innerWidth / 2, py = y ?? innerHeight / 2;
-        const R = Math.hypot(Math.max(px, innerWidth - px), Math.max(py, innerHeight - py)) + 10;
-        await gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-          .set(el, { visibility: 'visible', clipPath: `circle(0px at ${px}px ${py}px)` })
-          .set('.portal__in > *', { opacity: 1, yPercent: 0, scale: 1 })
-          .to(el, { clipPath: `circle(${R}px at ${px}px ${py}px)`, duration: 0.8 }, 0)
-          .fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.2)
-          .from('.portal__in > *:not(.portal__glyph)', { yPercent: 60, opacity: 0, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.3);
+        await cover(gsap.timeline(), pieces, kind)
+          .fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power3.inOut' }, 0.35)
+          .fromTo(labels, { yPercent: 60, opacity: 0, scale: 1 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.4);
       }
 
       // 2. Traversée
@@ -78,19 +80,23 @@ export default function Portal() {
         const y = target.getBoundingClientRect().top + window.scrollY;
         lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
       } else if (land === 'end') {
-        // on revient juste avant la porte : le pied de page du monde précédent
-        const foot = document.querySelector('.foot');
-        const yEnd = foot ? foot.getBoundingClientRect().top + window.scrollY - innerHeight * 0.25 : document.documentElement.scrollHeight;
+        // on revient juste avant la porte de fin du monde précédent
+        const g = document.querySelector('.gate');
+        const box = g && (g.parentElement.classList.contains('pin-spacer') ? g.parentElement : g);
+        const yEnd = box ? box.getBoundingClientRect().top + window.scrollY - innerHeight * 0.85 : document.documentElement.scrollHeight;
         lenis ? lenis.scrollTo(yEnd, { immediate: true, force: true }) : scrollTo(0, yEnd);
       }
       await wait(120);
 
-      // 3. Fermeture : le cercle se resserre au centre, le monde arrive de face
+      // 3. Le nouveau monde s'ouvre, et arrive à sa façon
       const main = document.querySelector(`[data-dim="${d.id}"]`);
-      await gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-        .to('.portal__in > *', { scale: 0.6, opacity: 0, stagger: 0.03, duration: 0.5, ease: 'power3.in' }, 0)
-        .fromTo(el, { clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 1.1 }, 0.15)
-        .fromTo(main, { scale: 1.12, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { scale: 1, duration: 1.3, clearProps: 'transform' }, 0.15);
+      const a = arrive[d.id] || arrive.entree;
+      const tl = gsap.timeline();
+      tl.to(labels, { opacity: 0, y: -30, stagger: 0.03, duration: 0.4, ease: 'power3.in' }, 0);
+      reveal(tl, pieces, kind, 0.15);
+      if (main) tl.fromTo(main, { ...a.from, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { ...a.to, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0.2);
+      await tl;
+      gsap.set(labels, { y: 0 });
       gsap.set(el, { visibility: 'hidden' });
       busy.current = false; setPortalBusy(false);
       setEntering(false);
@@ -105,7 +111,8 @@ export default function Portal() {
   }, [pathname]);
 
   return (
-    <div className="portal" ref={ref} aria-hidden="true">
+    <div className={`portal portal--${fxOf(dim.id).kind}`} ref={ref} aria-hidden="true">
+      <Fx to={dim.id} from={from} />
       <div className="portal__in">
         <Glyph name={dim.glyph} className="glyph portal__glyph" />
         <p className="portal__num">Dimension {dim.num}</p>
