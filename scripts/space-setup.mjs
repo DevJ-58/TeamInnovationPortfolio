@@ -7,7 +7,7 @@
 //   Cases de l'en-tête, sur mobile :   1 2 3
 //                                      4 5 6
 //                                      7 8 9
-import { createInterface } from 'node:readline/promises';
+import { createInterface } from 'node:readline';
 import { createHash, randomBytes } from 'node:crypto';
 import { stdin, stdout } from 'node:process';
 import { MEMBERS, hashPassword, normKeys, normPath } from '../api/_space.js';
@@ -16,15 +16,33 @@ const rl = createInterface({ input: stdin, output: stdout });
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const keys = {}; const paths = {}; const passwords = {}; const handout = [];
 
+// Redemande tant que la réponse n'est pas valable (avant, un membre mal rempli était ignoré en silence)
+// (file d'attente des lignes : rien n'est perdu, même si on colle plusieurs réponses d'un coup)
+const lines = []; const waiting = [];
+rl.on('line', (l) => (waiting.length ? waiting.shift()(l) : lines.push(l)));
+rl.on('close', () => { while (waiting.length) waiting.shift()(null); });
+const line = () => (lines.length ? Promise.resolve(lines.shift()) : new Promise((r) => waiting.push(r)));
+
+async function ask(q, check) {
+  for (;;) {
+    stdout.write(q);
+    const v = await line();
+    if (v === null) { console.log('\nSaisie interrompue : rien n’a été généré.'); process.exit(1); }
+    const err = check(v);
+    if (!err) return v;
+    console.log(`    ✗ ${err}`);
+  }
+}
+
 for (const id of MEMBERS) {
-  console.log(`\n— ${id}`);
-  const k = normKeys(await rl.question(`  Combinaison clavier (Ctrl + …) [${id}] : `) || id);
-  if (k.length < 3) { console.log('  au moins 3 lettres, membre ignoré'); continue; }
-  const p = normPath(await rl.question('  Chemin mobile (ex. 1593, au moins 4 cases) : '));
-  if (p.length < 4) { console.log('  au moins 4 cases, membre ignoré'); continue; }
-  let pw = await rl.question('  Mot de passe (vide = en générer un) : ');
+  console.log(`\n— ${id}  (Entrée sans rien taper = valeur proposée entre crochets)`);
+  const k = normKeys(await ask(`  Combinaison clavier, lettres seulement [${id}] : `,
+    (v) => (normKeys(v || id).length >= 3 ? '' : 'au moins 3 lettres (a à z)'))) || id;
+  const p = normPath(await ask('  Chemin mobile, chiffres de 1 à 9, ex. 1593 : ',
+    (v) => (normPath(v).length >= 4 ? '' : 'au moins 4 chiffres entre 1 et 9, par exemple 1593')));
+  let pw = await ask('  Mot de passe, 10 caractères minimum [vide = en générer un] : ',
+    (v) => (!v || v.length >= 10 ? '' : `trop court (${v.length} caractères), il en faut 10`));
   if (!pw) pw = randomBytes(9).toString('base64url');
-  if (pw.length < 10) { console.log('  au moins 10 caractères, membre ignoré'); continue; }
   keys[id] = sha(k); paths[id] = sha(p); passwords[id] = hashPassword(pw);
   handout.push(`${id.padEnd(8)}  Ctrl + ${k}   chemin ${p.split('').join('-')}   mot de passe ${pw}`);
 }
