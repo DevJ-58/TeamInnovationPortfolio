@@ -1,0 +1,7 @@
+<html><body style="margin:0;background:#f4f4f2;font-family:Inter Display,sans-serif;width:1600px">
+<div style="padding:48px 56px 8px"><div style="font-size:40px;font-weight:700">Tour 3 — six pistes très différentes</div><div style="color:#666;font-size:20px;margin-top:6px">Juste des croquis en noir : dis-moi lesquels t'attirent (même un détail)</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:32px 56px 56px" id="g"></div>
+<script>
+const items=[["1-portail","1 · Le Portail","Une arche avec une porte : l'entrée dans votre monde (le portfolio immersif)."],["2-tuile","2 · La Tuile","Monogramme TI creusé dans une tuile type icône d'app. Sobre, très tech."],["3-monoligne","3 · Le Trait","« ti » d'un seul trait arrondi : le t et le i se tiennent la main."],["4-serrure","4 · La Serrure","Le i devient le trou d'une serrure : la clé d'accès (vos espaces privés)."],["5-bloc","5 · Le Bloc","Pas de symbole : le nom en très grand, empilé comme une affiche."],["6-constellation","6 · La Constellation","Cinq membres autour d'une idée centrale."]];
+for(const [f,n,d] of items){document.getElementById('g').insertAdjacentHTML('beforeend',`<div style="background:#fff;border-radius:20px;padding:28px"><div style="display:flex;gap:28px;align-items:flex-end"><img src="${f}.svg" width="220"><img src="${f}.svg" width="48"><img src="${f}.svg" width="20"></div><div style="font-size:26px;font-weight:700;margin-top:18px">${n}</div><div style="font-size:18px;color:#555;margin-top:6px">${d}</div></div>`)}
+</script></body></html>
