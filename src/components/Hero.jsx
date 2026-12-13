@@ -1,28 +1,66 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, useGSAP, reduceMotion, finePointer } from '../lib/gsap';
 import { scrollToTarget } from '../lib/lenis';
-import { team } from '../data/team';
 import Logo from './Logo';
-import monoLg from '../assets/img/team-mono-1600.webp';
-import monoSm from '../assets/img/team-mono-900.webp';
-import colorLg from '../assets/img/team-color-1600.webp';
-import colorSm from '../assets/img/team-color-900.webp';
 
-const SIZES = '(max-width: 800px) 140vw, 75vw';
-
+/** Scène 00 — L'entrée : un monde en 3D qu'on traverse en défilant. */
 export default function Hero({ entered }) {
   const root = useRef(null);
-  const peopleRef = useRef(null);
-  const colorRef = useRef(null);
-  const lensRef = useRef(null);
-  const [active, setActive] = useState(null);
+  const canvasRef = useRef(null);
+  const world = useRef(null);
 
-  /* État initial (caché) avant l'ouverture du monde */
+  /* Le monde 3D */
+  useEffect(() => {
+    let w;
+    let cancelled = false;
+    const fontsReady = document.fonts
+      ? Promise.all([document.fonts.load('800 100px "Bricolage Grotesque Variable"'), document.fonts.load('600 40px "Inter Variable"')])
+      : Promise.resolve();
+    // Three.js est chargé à part : la page s'affiche sans l'attendre
+    Promise.all([fontsReady, import('../lib/world')]).then(([, { World }]) => {
+      if (cancelled) return;
+      try {
+        w = world.current = new World(canvasRef.current, { reduce: reduceMotion() });
+      } catch {
+        root.current.classList.add('no-webgl');
+        return;
+      }
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? w.start() : w.stop()));
+      io.observe(root.current);
+      w._io = io;
+      ScrollTrigger.refresh();
+    });
+    return () => {
+      cancelled = true;
+      if (w) { w._io?.disconnect(); w.dispose(); }
+      world.current = null;
+    };
+  }, []);
+
+  /* Pointeur : regard de la caméra + survol des fragments */
+  useEffect(() => {
+    if (!finePointer()) return;
+    const canvas = canvasRef.current;
+    const move = (e) => {
+      const w = world.current;
+      if (!w) return;
+      w.setPointer(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+      if (e.target === canvas) {
+        const hit = w.pick(e.clientX, e.clientY);
+        if (hit) canvas.setAttribute('data-hover', '');
+        else canvas.removeAttribute('data-hover');
+      }
+    };
+    addEventListener('pointermove', move);
+    return () => removeEventListener('pointermove', move);
+  }, []);
+
+  /* État initial avant l'ouverture du monde */
   useGSAP(() => {
     if (reduceMotion()) return;
     gsap.set('.word', { yPercent: 110 });
-    gsap.set('.people', { y: '18vh', scale: 0.92, opacity: 0, transformOrigin: '50% 100%' });
-    gsap.set(['.hero__ui .ui', '.badge', '.floor'], { opacity: 0 });
+    gsap.set('.hero__canvas', { opacity: 0, scale: 1.08 });
+    gsap.set(['.hero__ui .ui', '.badge'], { opacity: 0 });
     gsap.set(document.querySelectorAll('.nav > *'), { opacity: 0, y: -20 });
   }, { scope: root });
 
@@ -30,138 +68,48 @@ export default function Hero({ entered }) {
   useGSAP(() => {
     if (!entered || reduceMotion()) return;
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .to('.word', { yPercent: 0, duration: 1.4, stagger: 0.08 }, 0)
-      .to('.people', { y: 0, scale: 1, opacity: 1, duration: 1.6 }, 0.15)
-      .to('.floor', { opacity: 1, duration: 2 }, 0)
+      .to('.hero__canvas', { opacity: 1, scale: 1, duration: 2.2 }, 0)
+      .to('.word', { yPercent: 0, duration: 1.4, stagger: 0.09 }, 0.15)
       .to(document.querySelectorAll('.nav > *'), { y: 0, opacity: 1, duration: 1, stagger: 0.08 }, 0.4)
       .fromTo(['.hero__ui .ui', '.badge'], { y: 24 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07 }, 0.55);
   }, { scope: root, dependencies: [entered] });
 
-  /* Parallaxe 3D au pointeur */
-  useGSAP(() => {
-    if (reduceMotion() || !finePointer()) return;
-    const world = root.current.querySelector('.hero__world');
-    const rotX = gsap.quickTo(world, 'rotationX', { duration: 1.2, ease: 'power3.out' });
-    const rotY = gsap.quickTo(world, 'rotationY', { duration: 1.2, ease: 'power3.out' });
-    const layers = [...root.current.querySelectorAll('[data-depth]')].map((el) => ({
-      d: parseFloat(el.dataset.depth),
-      x: gsap.quickTo(el, 'x', { duration: 1.4, ease: 'power3.out' }),
-      y: gsap.quickTo(el, 'y', { duration: 1.4, ease: 'power3.out' }),
-    }));
-    const move = (e) => {
-      const nx = e.clientX / innerWidth - 0.5;
-      const ny = e.clientY / innerHeight - 0.5;
-      rotY(nx * 6); rotX(-ny * 4);
-      layers.forEach((l) => { l.x(nx * 40 * l.d); l.y(ny * 24 * l.d); });
-    };
-    addEventListener('pointermove', move);
-    return () => removeEventListener('pointermove', move);
-  }, { scope: root });
-
-  /* Loupe : la vraie couleur sous le curseur */
-  useGSAP(() => {
-    if (!finePointer()) return;
-    const img = colorRef.current;
-    const lens = lensRef.current;
-    const people = peopleRef.current;
-    const st = { r: 0, mx: -999, my: -999 };
-    const render = () => {
-      img.style.setProperty('--lr', `${st.r}px`);
-      img.style.setProperty('--mx', `${st.mx}px`);
-      img.style.setProperty('--my', `${st.my}px`);
-    };
-    const toMx = gsap.quickTo(st, 'mx', { duration: 0.5, ease: 'power3.out', onUpdate: render });
-    const toMy = gsap.quickTo(st, 'my', { duration: 0.5, ease: 'power3.out', onUpdate: render });
-    const lx = gsap.quickTo(lens, 'x', { duration: 0.5, ease: 'power3.out' });
-    const ly = gsap.quickTo(lens, 'y', { duration: 0.5, ease: 'power3.out' });
-    const enter = () => {
-      gsap.to(st, { r: 130, duration: 0.7, ease: 'expo.out', onUpdate: render });
-      gsap.to(lens, { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out' });
-    };
-    const leave = () => {
-      gsap.to(st, { r: 0, duration: 0.5, ease: 'expo.out', onUpdate: render });
-      gsap.to(lens, { scale: 0, opacity: 0, duration: 0.5, ease: 'expo.out' });
-    };
-    const move = (e) => {
-      const b = img.getBoundingClientRect();
-      toMx(e.clientX - b.left); toMy(e.clientY - b.top);
-      lx(e.clientX); ly(e.clientY);
-    };
-    people.addEventListener('pointerenter', enter);
-    people.addEventListener('pointerleave', leave);
-    people.addEventListener('pointermove', move);
-    return () => {
-      people.removeEventListener('pointerenter', enter);
-      people.removeEventListener('pointerleave', leave);
-      people.removeEventListener('pointermove', move);
-    };
-  }, { scope: root });
-
-  /* Défilement : on traverse la scène, puis on passe le portail */
+  /* Défilement : le voyage */
   useGSAP(() => {
     if (reduceMotion()) return;
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root.current, start: 'top top', end: '+=220%', scrub: 1, pin: '.hero__stage', anticipatePin: 1 },
+      scrollTrigger: {
+        trigger: root.current, start: 'top top', end: '+=420%', scrub: 1.2,
+        pin: '.hero__stage', anticipatePin: 1,
+        onUpdate: (self) => world.current?.setProgress(self.progress),
+      },
     });
-    tl.to('.line--team', { xPercent: -38, opacity: 0.15 }, 0)
-      .to('.line--inno', { xPercent: 30, opacity: 0.15 }, 0)
-      .to('.hero__people', { scale: 1.32, yPercent: 10, transformOrigin: '50% 30%' }, 0)
-      .to('.floor__grid', { backgroundPosition: '0px 640px' }, 0)
-      .to('.hero__ui', { opacity: 0, y: -40, duration: 0.35 }, 0)
-      .to('.portal', { scale: 1, duration: 0.25, ease: 'power2.out' }, 0.38)
-      .to('.portal__inside', { opacity: 1, duration: 0.15 }, 0.52)
-      .to('.portal', { scale: 9, duration: 0.45, ease: 'power2.in' }, 0.6)
-      .to('.portal__inside', { scale: 0.32, duration: 0.45, ease: 'power2.in' }, 0.6)
-      .to('.portal__inside', { opacity: 0, duration: 0.12 }, 0.9)
-      .set('.hero__world', { autoAlpha: 0 }, 0.98);
-
-    gsap.to('.floor__grid', { backgroundPosition: '+=0px 80px', duration: 4, repeat: -1, ease: 'none' });
-    ScrollTrigger.refresh();
+    tl.to('.line--team', { xPercent: -60, opacity: 0, duration: 0.12 }, 0)
+      .to('.line--inno', { xPercent: 40, opacity: 0, duration: 0.12 }, 0)
+      .to('.hero__ui', { opacity: 0, y: -30, duration: 0.08 }, 0)
+      .to('.progress span', { scaleX: 1, duration: 1 }, 0)
+      // repères pendant la traversée
+      .to('.waypoint--1', { opacity: 1, duration: 0.05 }, 0.2).to('.waypoint--1', { opacity: 0, duration: 0.05 }, 0.33)
+      .to('.waypoint--2', { opacity: 1, duration: 0.05 }, 0.5).to('.waypoint--2', { opacity: 0, duration: 0.05 }, 0.63)
+      .to('.waypoint--3', { opacity: 1, duration: 0.06 }, 0.86)
+      .to('.hero__canvas', { opacity: 0, duration: 0.06 }, 0.94);
   }, { scope: root });
-
-  const person = team.find((p) => p.id === active);
 
   return (
     <section className="hero" id="entree" ref={root} aria-label="Team Innovation">
       <div className="hero__stage">
-        <div className="hero__world">
-          <div className="floor" aria-hidden="true"><div className="floor__grid" /></div>
+        <canvas className="hero__canvas" ref={canvasRef} aria-hidden="true" />
 
-          <h1 className="hero__title" data-depth="-0.6">
-            <span className="line line--team"><span className="word">Team</span></span>
-            <span className="line line--inno"><span className="word">Innovation</span></span>
-          </h1>
-
-          <div className="hero__people" ref={peopleRef} data-depth="0.35" data-lens onPointerLeave={() => setActive(null)}>
-            <img className="people people--mono" src={monoLg} srcSet={`${monoSm} 900w, ${monoLg} 1600w`} sizes={SIZES}
-              alt="Les cinq membres de Team Innovation, vainqueurs de l'Aduti Hackathon, posant avec leur chèque"
-              width="1599" height="1200" fetchPriority="high" decoding="async" />
-            <img className="people people--color" ref={colorRef} src={colorLg} srcSet={`${colorSm} 900w, ${colorLg} 1600w`} sizes={SIZES}
-              alt="" aria-hidden="true" width="1599" height="1200" decoding="async" />
-
-            {/* Zones de survol : une par membre */}
-            {team.map((p) => (
-              <button key={p.id} className="zone" style={{ left: `${p.zone[0] * 100}%`, width: `${(p.zone[1] - p.zone[0]) * 100}%` }}
-                aria-label={`${p.full}, ${p.role}`}
-                onPointerEnter={() => setActive(p.id)}
-                onFocus={() => setActive(p.id)}
-                onClick={() => setActive((a) => (a === p.id ? null : p.id))} />
-            ))}
-
-            {person && (
-              <div className="tag" key={person.id} style={{ left: `${person.x * 100}%`, top: `${person.y * 100}%` }}>
-                <span className="tag__dot" />
-                <span className="tag__card"><strong>{person.name}</strong><em>{person.role}</em></span>
-              </div>
-            )}
-          </div>
-        </div>
+        <h1 className="hero__title">
+          <span className="line line--team"><span className="word">Team</span></span>
+          <span className="line line--inno"><span className="word">Innovation</span></span>
+        </h1>
 
         <div className="hero__ui">
           <p className="ui ui--chapter"><span className="ui__num">00</span><span>L'entrée</span></p>
-          <p className="ui ui--coords">Équipe de cinq développeurs<br />Côte d'Ivoire</p>
-          <p className="ui ui--intro">Cinq étudiants. Des nuits de code, des hackathons, des idées qui deviennent des produits. <strong>Entrez dans notre monde.</strong></p>
+          <p className="ui ui--intro">Cinq étudiants développeurs. Des nuits de code, des hackathons, des idées qui deviennent des produits. <strong>Entrez dans notre monde.</strong></p>
+          <p className="ui ui--hint">Bougez la souris · survolez</p>
           <a className="ui ui--cue" href="#chapitre-01" data-hover onClick={(e) => { e.preventDefault(); scrollToTarget('#chapitre-01'); }}>
             <span className="cue__line" /><span>Défiler pour entrer</span>
           </a>
@@ -174,14 +122,22 @@ export default function Hero({ entered }) {
           </div>
         </div>
 
-        <div className="lens" ref={lensRef} aria-hidden="true"><span>couleur réelle</span></div>
-
-        <div className="portal" aria-hidden="true">
-          <div className="portal__inside">
-            <p className="portal__kicker"><span className="ui__num">01</span> L'étincelle</p>
-            <p className="portal__title">Tout commence<br />par une idée.</p>
+        <div className="waypoints" aria-hidden="true">
+          <div className="waypoint waypoint--1">
+            <p className="waypoint__kicker">On suit le trait</p>
+            <p className="waypoint__title">Une idée,<br /><em>cinq</em> têtes.</p>
+          </div>
+          <div className="waypoint waypoint--2">
+            <p className="waypoint__kicker">Chaque hackathon</p>
+            <p className="waypoint__title">On apprend.<br />On <em>recommence</em>.</p>
+          </div>
+          <div className="waypoint waypoint--3">
+            <p className="waypoint__kicker"><span className="ui__num">01</span> L'étincelle</p>
+            <p className="waypoint__title">Tout commence<br />par une <em>idée</em>.</p>
           </div>
         </div>
+
+        <div className="progress" aria-hidden="true"><span /></div>
       </div>
     </section>
   );

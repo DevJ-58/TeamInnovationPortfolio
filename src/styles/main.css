@@ -130,112 +130,25 @@ img { display: block; max-width: none; }
 .nav__menu span { display: block; width: 16px; height: 1.5px; background: currentColor; }
 
 /* =========================================================
-   HÉRO — SCÈNE 00
+   HÉRO — SCÈNE 00 : le monde en 3D
    ========================================================= */
 .hero { position: relative; }
-.hero__stage {
-  position: relative; height: 100vh; height: 100svh; overflow: hidden;
-  perspective: 1200px;
-}
-.hero__world {
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
+.hero__stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 
-/* Sol en perspective : on se tient au bord d'un monde */
-.floor {
-  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
-  transform: rotateX(78deg); transform-origin: 50% 100%;
-  pointer-events: none;
-}
-.floor__grid {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 80px 80px;
-  will-change: background-position;
-}
-
-/* Titre géant derrière l'équipe */
 .hero__title {
-  position: absolute; inset: 0; margin: 0;
+  position: absolute; left: var(--pad); bottom: 6.5vh; margin: 0; z-index: 4;
   font-family: var(--font-display);
   font-weight: 800;
-  font-variation-settings: 'wdth' 88, 'opsz' 96;
+  font-size: clamp(4.2rem, 13.2vw, 16rem);
+  line-height: 0.82;
   letter-spacing: -0.055em;
-  line-height: 0.8;
   pointer-events: none;
 }
-.line { display: block; position: absolute; overflow: hidden; padding: 0.04em 0.06em 0.1em; }
+.line { display: block; overflow: hidden; padding: 0.02em 0.06em 0.08em 0; margin-bottom: -0.08em; }
 .word { display: inline-block; will-change: transform; }
-.line--team { top: 9vh; left: var(--pad); font-size: clamp(4rem, 14vw, 17rem); }
-.line--inno { left: 50%; translate: -50% 0; top: 24vh; font-size: clamp(4rem, 17.4vw, 21rem); white-space: nowrap; }
-.hero__title .line--team .word { color: var(--accent); }
+.line--team .word { color: var(--accent); }
 
-/* L'équipe */
-.hero__people {
-  position: absolute; left: 50%; bottom: 0;
-  height: 68vh; aspect-ratio: 1599 / 1200; bottom: -4vh;
-  translate: -50% 0;
-  will-change: transform;
-}
-.people { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-.people--mono { filter: contrast(1.05); }
-[data-theme='light'] .people--mono { filter: contrast(1.1) brightness(1.02); }
-.people--color {
-  --mx: -999px; --my: -999px; --lr: 0px;
-  -webkit-mask: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 98%, transparent 100%);
-          mask: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 98%, transparent 100%);
-}
-
-
-/* Membres : zones de survol et étiquettes */
-.zone {
-  position: absolute; top: 0; bottom: 0; z-index: 2;
-  background: transparent; cursor: none; border-radius: 0;
-}
-.zone:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tag {
-  position: absolute; z-index: 3; pointer-events: none;
-  display: flex; flex-direction: column-reverse; align-items: center; gap: 0;
-  translate: -50% calc(-100% + 7px);
-  animation: tag-in 0.6s var(--ease-out) both;
-}
-.tag::before { content: ''; order: 1; width: 1.5px; height: 28px; background: var(--accent); }
-.tag__card { order: 2; }
-.tag__dot {
-  order: 0;
-  width: 14px; height: 14px; border-radius: 50%; flex: none;
-  background: var(--accent); box-shadow: 0 0 0 5px rgb(123 97 255 / 0.28);
-}
-.tag__card {
-  display: flex; flex-direction: column; gap: 0.15rem;
-  padding: 0.6rem 0.9rem; border-radius: 12px;
-  background: var(--bg); color: var(--fg);
-  box-shadow: 0 0 0 1px var(--line);
-  white-space: nowrap;
-}
-.tag__card strong { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -0.02em; }
-.tag__card em { font-style: normal; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-@keyframes tag-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* Loupe « couleur réelle » */
-.lens {
-  position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none;
-  width: 260px; height: 260px; margin: -130px 0 0 -130px;
-  border-radius: 50%; border: 1.5px solid var(--accent);
-  transform: scale(0); opacity: 0;
-}
-.lens span {
-  position: absolute; left: 50%; top: 100%; translate: -50% 10px;
-  padding: 0.3rem 0.7rem; border-radius: 999px;
-  background: var(--accent); color: var(--pierre);
-  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
-}
-
-/* Interface */
 .hero__ui { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .ui { position: absolute; margin: 0; pointer-events: auto; }
 .ui--chapter {
@@ -244,13 +157,9 @@ img { display: block; max-width: none; }
   font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
 }
 .ui--chapter .ui__num { font-size: 1rem; }
-.ui--coords {
-  top: 9rem; right: var(--pad); text-align: right;
-  font-size: 0.78rem; line-height: 1.6; color: var(--muted); letter-spacing: 0.02em;
-}
 .ui--intro {
-  left: var(--pad); bottom: var(--pad); max-width: 16rem;
-  font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.45; color: var(--muted);
+  top: 6.4rem; left: var(--pad); max-width: 21rem;
+  font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.5; color: var(--muted);
 }
 .ui--intro strong { color: var(--fg); font-weight: 600; }
 .ui--cue {
@@ -264,10 +173,14 @@ img { display: block; max-width: none; }
   background: var(--fg); animation: cue 2.4s var(--ease-out) infinite;
 }
 @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
+.ui--hint {
+  right: var(--pad); bottom: calc(var(--pad) + 5rem);
+  font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
 
 .badge {
-  position: absolute; right: var(--pad); bottom: 8.5rem;
-  width: clamp(110px, 10vw, 150px); aspect-ratio: 1;
+  position: absolute; right: var(--pad); top: 10rem;
+  width: clamp(104px, 8.5vw, 132px); aspect-ratio: 1;
   display: grid; place-items: center;
   border-radius: 50%; background: var(--accent); color: var(--pierre);
 }
@@ -278,25 +191,25 @@ img { display: block; max-width: none; }
 .badge .logo__dot { fill: var(--ardoise); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Portail */
-.portal {
-  position: absolute; left: 50%; top: 50%; z-index: 30;
-  width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: 0 0 0 1.2vmin var(--accent);
-  display: grid; place-items: center;
-  transform: scale(0);
-  pointer-events: none;
+/* Repères du voyage (pendant le défilement) */
+.waypoints { position: absolute; left: var(--pad); bottom: 7vh; z-index: 4; pointer-events: none; }
+.waypoint {
+  position: absolute; left: 0; bottom: 0; opacity: 0; width: max-content; max-width: 90vw;
+  padding: 1.4rem 1.8rem 1.6rem; border-radius: 22px;
+  background: var(--bg); box-shadow: 0 0 0 1px var(--line);
 }
-.portal__inside { text-align: center; opacity: 0; }
-.portal__kicker, .chapter__kicker {
-  margin: 0 0 1rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+.waypoint__kicker { margin: 0 0 0.8rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.waypoint__title {
+  margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9;
+  font-size: clamp(2.6rem, 6.4vw, 7.5rem);
 }
-.portal__title {
-  margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.045em; line-height: 0.9;
-  font-size: 4.5vmin;
+.waypoint__title em { font-style: normal; color: var(--accent); }
+
+.progress {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 0; z-index: 6; height: 2px;
+  background: var(--line); transform-origin: left; pointer-events: none;
 }
+.progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
 /* =========================================================
    CHAPITRE 01 (aperçu)
@@ -330,15 +243,14 @@ img { display: block; max-width: none; }
 @media (max-width: 900px) {
   .nav__links { display: none; }
   .nav__menu { display: grid; }
-  .ui--coords, .badge { display: none; }
-  .line--team { top: 14vh; font-size: 25vw; }
-  .line--inno { top: 24vh; font-size: 18.5vw; }
-  .hero__people { height: 66vh; }
-  .ui--intro { bottom: calc(var(--pad) + 3.2rem); max-width: 80vw; font-size: 0.98rem; }
-  .ui--intro { background: var(--bg); padding: 0.9rem 1rem; border-radius: 14px; left: var(--pad); right: var(--pad); max-width: none; }
-  .ui--cue { left: var(--pad); right: auto; bottom: 1rem; }
+  .badge, .ui--hint { display: none; }
+  .hero__title { font-size: 20.5vw; bottom: 10vh; }
+  .ui--intro { display: none; }
+  .waypoints { bottom: 10vh; }
+  .waypoint { padding: 1rem 1.2rem 1.2rem; }
+  .ui--cue { left: var(--pad); right: auto; bottom: 1.2rem; }
+  .ui--chapter { top: 5.4rem; }
   .cue__line { height: 24px; }
-  .portal__title { font-size: 6vmin; }
 }
 
 @media (prefers-reduced-motion: reduce) {
