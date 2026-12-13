@@ -164,3 +164,46 @@ export async function writeProfile(id, profile, sha) {
   if (!r.ok) throw new Error(`github ${r.status}`);
   return { ok: true };
 }
+
+// --- photo : deux tons (naturel « n » et violet « a »), préparés dans le navigateur ---
+const PHOTO_DIR = 'src/assets/img/team';
+const MAX_PHOTO = 600 * 1024;
+
+// Renvoie { buf, ext } si c'est bien une image WebP ou JPEG raisonnable, sinon null
+export function readImage(b64) {
+  if (typeof b64 !== 'string' || b64.length > MAX_PHOTO * 1.4) return null;
+  const buf = Buffer.from(b64, 'base64');
+  if (buf.length < 1000 || buf.length > MAX_PHOTO) return null;
+  if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return { buf, ext: 'webp' };
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { buf, ext: 'jpg' };
+  return null;
+}
+
+async function gh(pathname, opts = {}) {
+  const r = await fetch(`${GH}/repos/${repo()}${pathname}`, {
+    ...opts,
+    headers: { ...ghHeaders(), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  if (!r.ok) throw new Error(`github ${r.status} ${pathname}`);
+  return r.json();
+}
+
+// Un seul commit pour toutes les images du membre : les nouvelles remplacent les anciennes,
+// quelle que soit leur extension (et l'ancienne photo « alt » éventuelle disparaît).
+export async function writePhoto(id, tones) {
+  const ref = await gh(`/git/ref/heads/${branch()}`);
+  const head = await gh(`/git/commits/${ref.object.sha}`);
+  const dir = await gh(`/contents/${PHOTO_DIR}?ref=${branch()}`);
+  const mine = new RegExp(`^${id}-(alt-)?[na]\\.(webp|jpg)$`);
+  const keep = new Set(Object.entries(tones).map(([t, img]) => `${id}-${t}.${img.ext}`));
+  const tree = [];
+  for (const f of dir) if (mine.test(f.name) && !keep.has(f.name)) tree.push({ path: `${PHOTO_DIR}/${f.name}`, mode: '100644', type: 'blob', sha: null });
+  for (const [t, img] of Object.entries(tones)) {
+    const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: img.buf.toString('base64'), encoding: 'base64' }) });
+    tree.push({ path: `${PHOTO_DIR}/${id}-${t}.${img.ext}`, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
+  const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: `Espace ${id} : nouvelle photo`, tree: t.sha, parents: [ref.object.sha] }) });
+  await gh(`/git/refs/heads/${branch()}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+  return { ok: true };
+}

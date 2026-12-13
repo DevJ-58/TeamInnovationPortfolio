@@ -2,7 +2,7 @@
 import {
   ready, pause, knockMatches, passwordMatches, token, readToken, cookies, setCookie,
   clearCookie, COOKIE, maxTries, knockAge, sessionAge, sameOrigin, session, cleanProfile,
-  readProfile, writeProfile,
+  readProfile, writeProfile, readImage, writePhoto,
 } from '../_space.js';
 
 const send = (res, code, body) => {
@@ -63,6 +63,19 @@ const actions = {
     if (w.conflict) return send(res, 409, { error: 'Le profil a changé entre-temps : rechargez la page.' });
     const fresh = await readProfile(s.id);
     return send(res, 200, { ok: true, sha: fresh.sha, profile: c.value });
+  },
+
+  // Nouvelle photo : le navigateur envoie les deux tons déjà recadrés (640 × 800)
+  async photo(req, res) {
+    const s = session(req);
+    if (!s) return send(res, 401, { error: 'out' });
+    if (req.method !== 'PUT') return send(res, 405, {});
+    if (!process.env.GITHUB_TOKEN) return send(res, 503, { error: 'Le dépôt n’est pas encore relié (GITHUB_TOKEN manquant).' });
+    const { n, a } = body(req);
+    const tones = { n: readImage(n), a: readImage(a) };
+    if (!tones.n || !tones.a) return send(res, 400, { error: 'Image refusée (WebP ou JPEG, 600 Ko au plus).' });
+    await writePhoto(s.id, tones);
+    return send(res, 200, { ok: true });
   },
 
   async logout(req, res) {

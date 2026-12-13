@@ -4,7 +4,7 @@ import { useKnock } from '../lib/space';
 import { gsap, useGSAP, reduceMotion } from '../lib/gsap';
 import { useEnter } from '../lib/useEnter';
 import { team, getMember, indexOf } from '../data/team';
-import { photo } from '../data/photos';
+import { portrait } from '../data/photos';
 import Next from '../components/Next';
 import WorldBg from '../components/WorldBg';
 import PortalLink from '../components/PortalLink';
@@ -72,7 +72,7 @@ function Member({ id }) {
       <header className="dim-head me-head" ref={head}>
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
         <figure className={`me__photo me__photo--${id}`}>
-          <img src={photo(id === 'frejus' ? 'frejus-alt' : id, 'n')} alt={m.name} width="640" height="800" />
+          <img src={portrait(id)} alt={m.name} width="640" height="800" />
           <span className="me__blur" aria-hidden="true"><i /><i /><i /></span>
         </figure>
         <h1 className="dim-head__title me__name">

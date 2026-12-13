@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../lib/space';
 import { getMember } from '../data/team';
-import { photo } from '../data/photos';
+import { portrait } from '../data/photos';
+import { loadImage, frame, tone, encode } from '../lib/tones';
 import '../styles/espace.css';
 
 /**
@@ -59,7 +60,7 @@ function Login({ id, onIn }) {
   return (
     <section className="esp__login">
       <div className="esp__who">
-        <img src={photo(id === 'frejus' ? 'frejus-alt' : id, 'n')} alt="" width="640" height="800" />
+        <img src={portrait(id)} alt="" width="640" height="800" />
       </div>
       <form className="esp__form" onSubmit={submit}>
         <p className="esp__kicker">Espace privé · {m.role}</p>
@@ -129,6 +130,8 @@ function Atelier({ id, onOut }) {
 
       <h1 className="esp__big">Votre portrait,<br /><em>à votre main.</em></h1>
 
+      <Photo id={id} onOut={onOut} />
+
       {!form ? <p className="esp__msg">{msg || 'Chargement du profil…'}</p> : (
         <form id="esp-form" className="esp__grid" onSubmit={save}>
           <fieldset className="esp__block">
@@ -174,6 +177,88 @@ function Atelier({ id, onOut }) {
           </div>
         </form>
       )}
+    </section>
+  );
+}
+
+/** Changer sa photo : recadrée et mise aux deux tons du site ici même, puis publiée partout. */
+function Photo({ id, onOut }) {
+  const [img, setImg] = useState(null);
+  const [pos, setPos] = useState({ y: 0.25, zoom: 1 });
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const nRef = useRef(null); const aRef = useRef(null);
+  const out = useRef(null);
+
+  // aperçu : on redessine les deux tons à chaque réglage
+  useEffect(() => {
+    if (!img) return;
+    const id2 = requestAnimationFrame(() => {
+      const f = frame(img, pos);
+      const n = tone(f, 'n'); const a = tone(f, 'a');
+      out.current = { n, a };
+      for (const [ref, c] of [[nRef, n], [aRef, a]]) {
+        const el = ref.current; if (!el) continue;
+        el.width = c.width; el.height = c.height; el.getContext('2d').drawImage(c, 0, 0);
+      }
+    });
+    return () => cancelAnimationFrame(id2);
+  }, [img, pos]);
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setMsg('Choisissez une image.');
+    try { setImg(await loadImage(file)); setPos({ y: 0.25, zoom: 1 }); setMsg(''); } catch { setMsg('Cette image ne s’ouvre pas.'); }
+  };
+
+  const publish = async () => {
+    if (!out.current || busy) return;
+    setBusy(true); setMsg('');
+    const [n, a] = await Promise.all([encode(out.current.n), encode(out.current.a)]);
+    const r = await api('photo', { method: 'PUT', body: { n, a } }).catch(() => ({ status: 0 }));
+    setBusy(false);
+    if (r.ok) { setImg(null); setMsg('Photo publiée. Elle apparaîtra sur tout le site d’ici une à deux minutes.'); return; }
+    if (r.status === 401) return onOut();
+    setMsg(r.error || 'L’envoi a échoué, réessayez.');
+  };
+
+  return (
+    <section className="esp__photo esp__block">
+      <legend><span>00</span> Votre photo</legend>
+      <div className="esp__photo-row">
+        <figure className="esp__frame">
+          {img ? <canvas ref={nRef} /> : <img src={portrait(id)} alt="Votre photo actuelle" width="640" height="800" />}
+          <figcaption>{img ? 'Nouvelle · ton naturel' : 'Photo actuelle'}</figcaption>
+        </figure>
+        {img && (
+          <figure className="esp__frame">
+            <canvas ref={aRef} />
+            <figcaption>Au survol · ton violet</figcaption>
+          </figure>
+        )}
+        <div className="esp__photo-side">
+          <p className="esp__count">Portrait de face, tête entière, fond simple. La photo est recadrée en 4:5 et mise aux couleurs du site : elle remplacera l’ancienne partout (entrée, équipe, votre page, contact).</p>
+          <label className="esp__ghost esp__file">
+            {img ? 'Choisir une autre photo' : 'Choisir une photo'}
+            <input type="file" accept="image/*" onChange={pick} />
+          </label>
+          {img && (
+            <>
+              <label className="esp__field">
+                <span>Cadrage vertical</span>
+                <input type="range" min="0" max="1" step="0.01" value={pos.y} onChange={(e) => setPos((p) => ({ ...p, y: +e.target.value }))} />
+              </label>
+              <label className="esp__field">
+                <span>Zoom</span>
+                <input type="range" min="1" max="2" step="0.01" value={pos.zoom} onChange={(e) => setPos((p) => ({ ...p, zoom: +e.target.value }))} />
+              </label>
+              <button type="button" className="esp__btn" disabled={busy} onClick={publish}>{busy ? 'Envoi…' : 'Publier la photo'}</button>
+            </>
+          )}
+          <p className="esp__msg" role="status">{msg}</p>
+        </div>
+      </div>
     </section>
   );
 }
