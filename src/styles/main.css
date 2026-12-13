@@ -270,11 +270,19 @@ html { background: var(--bg); transition: background-color 0.6s; overflow-x: cli
 .theme__half { fill: currentColor; stroke: none; transition: transform 0.6s var(--ease-out); transform-origin: 12px 12px; }
 [data-theme='light'] .theme__half { transform: rotate(180deg); }
 
+/* La navigation apparaît à la fin de l'intro, et reste ensuite partout (CSS, pas d'animation annulable) */
+.top > *, .dock { transition: opacity 0.9s var(--ease-out), translate 0.9s var(--ease-out); }
+.top > :nth-child(2) { transition-delay: 0.08s; }
+.dock { transition-delay: 0.16s; }
+body.is-loading .top > *, body.is-loading .dock { opacity: 0; translate: 0 -20px; }
+body.is-loading .dock { translate: -50% 20px; }
 .dock {
   position: fixed; left: 50%; bottom: 1.2rem; z-index: 90; translate: -50% 0;
   display: flex; align-items: center; gap: 0.4rem;
   padding: 0.4rem 0.4rem 0.4rem 1.1rem; border-radius: 999px;
   background: var(--fg); color: var(--bg);
+  /* un contour neutre : le dock reste lisible sur toutes les sections, même de sa propre couleur */
+  box-shadow: 0 0 0 1.5px rgb(140 140 150 / 0.45), 0 10px 30px -12px rgb(0 0 0 / 0.35);
 }
 .dock__here { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; padding-right: 0.6rem; }
 .dock__glyph { width: 22px; height: 22px; color: var(--bg); }

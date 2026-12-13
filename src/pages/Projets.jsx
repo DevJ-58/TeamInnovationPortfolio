@@ -206,7 +206,7 @@ export default function Projets() {
 
   return (
     <>
-      <WorldBg kind="sonar" />
+      <WorldBg kind="blueprint" />
       <main className="dim dim--projets" ref={root} data-dim="projets">
         <header className="dim-head pjx-head">
           <p className="dim-head__coord">Dimension 04 / 05<br />Les projets · 4 hackathons</p>

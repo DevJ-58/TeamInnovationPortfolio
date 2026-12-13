@@ -69,7 +69,7 @@ export default function Parcours() {
 
   return (
     <>
-    <WorldBg kind="terrain" />
+    <WorldBg kind="ruler" />
     <main className="dim dim--parcours" ref={root} data-dim="parcours">
       <header className="dim-head parcours-head">
         <p className="dim-head__coord">Dimension 02 / 05<br />Le parcours · 3 terrains</p>

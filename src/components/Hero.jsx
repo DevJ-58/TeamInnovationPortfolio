@@ -63,7 +63,6 @@ export default function Hero({ entered }) {
     gsap.set('.word', { yPercent: 110 });
     gsap.set('.hero__canvas', { opacity: 0, scale: 1.08 });
     gsap.set(['.hero__ui .ui', '.badge'], { opacity: 0 });
-    gsap.set(document.querySelectorAll('.top > *, .dock'), { opacity: 0, y: -20 });
   }, { scope: root });
 
   /* Entrée en scène, déclenchée par l'intro */
@@ -72,7 +71,6 @@ export default function Hero({ entered }) {
     gsap.timeline({ defaults: { ease: 'expo.out' }, delay: enterDelay() - 0.1 })
       .to('.hero__canvas', { opacity: 1, scale: 1, duration: 2.2 }, 0)
       .to('.word', { yPercent: 0, duration: 1.4, stagger: 0.09 }, 0.15)
-      .to(document.querySelectorAll('.top > *, .dock'), { y: 0, opacity: 1, duration: 1, stagger: 0.08 }, 0.4)
       .fromTo(['.hero__ui .ui', '.badge'], { y: 24 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07 }, 0.55);
   }, { scope: root, dependencies: [entered] });
 

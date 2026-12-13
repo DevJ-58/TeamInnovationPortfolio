@@ -1,13 +1,13 @@
 /**
- * La scène de la victoire : le trait « ti » devenu trophée, posé sur un podium,
- * des rubans qui tournent autour et des pièces qui flottent.
+ * La scène de la victoire : le trait « ti » devenu trophée, posé sur un podium.
+ * Rien ne tourbillonne autour : derrière, une rosace gravée (SVG, dans la page).
  * Ombrage en paliers (cel) : des aplats de la palette, jamais de dégradé.
  */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Vector3, Color,
-  TubeGeometry, CatmullRomCurve3, SphereGeometry, CylinderGeometry, BufferGeometry, BufferAttribute,
-  MeshToonMaterial, MeshBasicMaterial, DirectionalLight, AmbientLight, DataTexture, RedFormat,
-  NearestFilter, DoubleSide, SRGBColorSpace,
+  TubeGeometry, CatmullRomCurve3, SphereGeometry, CylinderGeometry,
+  MeshToonMaterial, DirectionalLight, AmbientLight, DataTexture, RedFormat,
+  NearestFilter, SRGBColorSpace,
 } from 'three';
 
 const ARDOISE = '#1C2430', PIERRE = '#E9EAE6', VIOLET = '#7B61FF';
@@ -37,40 +37,6 @@ function buildTi(mat, dotMat) {
   dot.position.copy(v(176, 48));
   g.add(dot);
   return g;
-}
-
-/* Un ruban : une bande plate qui s'enroule autour du trophée */
-class Ribbon {
-  constructor(mat, o) {
-    this.o = o;
-    this.n = 140;
-    const pos = new Float32Array(this.n * 2 * 3);
-    const idx = [];
-    for (let i = 0; i < this.n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    this.geo = new BufferGeometry();
-    this.geo.setAttribute('position', new BufferAttribute(pos, 3));
-    this.geo.setIndex(idx);
-    this.mesh = new Mesh(this.geo, mat);
-    this.mesh.frustumCulled = false;
-  }
-  update(t, reveal) {
-    const { r, h, turns, w, speed, y0, phase, tilt } = this.o;
-    const p = this.geo.attributes.position.array;
-    const len = Math.max(0.001, reveal);
-    for (let i = 0; i < this.n; i++) {
-      const u = (i / (this.n - 1)) * len;
-      const a = phase + u * Math.PI * 2 * turns + t * speed;
-      const rr = r + Math.sin(u * 7 + t * 0.8 + phase) * 0.18;
-      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-      const y = y0 + (u - 0.5) * h + Math.sin(a * 0.5 + t) * 0.12 + x * tilt;
-      const tw = Math.sin(u * 5 + t * 0.6 + phase) * 0.6;
-      const k = i * 6;
-      p[k] = x; p[k + 1] = y + w * Math.cos(tw); p[k + 2] = z + w * Math.sin(tw) * 0.5;
-      p[k + 3] = x; p[k + 4] = y - w * Math.cos(tw); p[k + 5] = z - w * Math.sin(tw) * 0.5;
-    }
-    this.geo.attributes.position.needsUpdate = true;
-    this.geo.computeVertexNormals();
-  }
 }
 
 export class Trophy {
@@ -109,29 +75,6 @@ export class Trophy {
     this.ti.position.y = 0.4;
     this.stage.add(this.ti);
 
-    // Rubans
-    this.ribbons = [
-      { r: 2.6, h: 4.2, turns: 1.4, w: 0.16, speed: 0.35, y0: 0.1, phase: 0, tilt: 0.12, c: PIERRE },
-      { r: 3.1, h: 3.4, turns: 1.1, w: 0.1, speed: -0.28, y0: -0.3, phase: 2.1, tilt: -0.18, c: ARDOISE },
-      { r: 3.6, h: 5, turns: 0.9, w: 0.22, speed: 0.2, y0: 0.4, phase: 4.2, tilt: 0.08, c: PIERRE },
-      { r: 2.9, h: 2.6, turns: 1.6, w: 0.07, speed: 0.45, y0: 0.8, phase: 1.1, tilt: -0.1, c: ARDOISE },
-    ].map((o) => {
-      const rib = new Ribbon(new MeshToonMaterial({ color: new Color(o.c), gradientMap: grad, side: DoubleSide }), o);
-      this.stage.add(rib.mesh);
-      return rib;
-    });
-
-    // Pièces qui flottent (le prix)
-    this.coins = new Group();
-    const coinGeo = new CylinderGeometry(0.32, 0.32, 0.07, 40);
-    const coinMat = toon(PIERRE), coinEdge = new MeshBasicMaterial({ color: ARDOISE });
-    for (let i = 0; i < (this.mobile ? 7 : 12); i++) {
-      const c = new Mesh(coinGeo, i % 4 === 0 ? coinEdge : coinMat);
-      const a = (i / 12) * Math.PI * 2;
-      c.userData = { a, r: 4.2 + (i % 3) * 0.9, y: -1.5 + ((i * 37) % 10) * 0.45, s: 0.4 + (i % 5) * 0.12, spin: 0.6 + (i % 4) * 0.4 };
-      this.coins.add(c);
-    }
-    this.stage.add(this.coins);
     this.scene.add(this.stage);
 
     this.resize();
@@ -167,25 +110,16 @@ export class Trophy {
     const t = (performance.now() - this.t0) / 1000;
     const P = this.pointer;
     P.sx += (P.x - P.sx) * 0.05; P.sy += (P.y - P.sy) * 0.05;
-    // l'entrée : le trophée monte du podium, les rubans se déroulent
+    // l'entrée : le trophée monte du podium
     this.rise += (1 - this.rise) * 0.035;
-    this.reveal += (1 - this.reveal) * 0.02;
     const s = this.scroll;
 
-    this.stage.rotation.y = t * 0.25 + P.sx * 0.5 + s * 2.4;
+    this.stage.rotation.y = t * 0.12 + P.sx * 0.35 + s * 1.6;
     this.stage.rotation.x = 0.12 - P.sy * 0.15;
     this.stage.position.y = (this.mobile ? 0.6 : 0.2) - s * 2.2;
     this.ti.position.y = -2.2 + this.rise * 2.6 + Math.sin(t * 1.2) * 0.08;
     this.ti.rotation.y = Math.sin(t * 0.7) * 0.4;
     this.ti.scale.setScalar(0.4 + this.rise * 0.6);
-    this.ribbons.forEach((r) => r.update(t, this.reveal));
-    this.coins.children.forEach((c) => {
-      const u = c.userData;
-      const a = u.a + t * 0.15 * u.s;
-      c.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * u.s + u.a) * 0.4 + s * 3 * u.s, Math.sin(a) * u.r);
-      c.rotation.set(t * u.spin, t * u.spin * 0.7, 0.4);
-      c.scale.setScalar(this.reveal);
-    });
     this.camera.position.z = (this.mobile ? 19 : 15) - s * 4;
     this.renderer.render(this.scene, this.camera);
   }

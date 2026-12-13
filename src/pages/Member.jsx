@@ -11,6 +11,8 @@ import { dimensions } from '../data/dimensions';
 
 const dimensionAfterTeam = dimensions[2];
 import Glyph from '../components/Glyph';
+import Domain from '../components/Domain';
+import { projects } from '../data/projects';
 import '../styles/member.css';
 
 const LINKS = [['portfolio', 'Portfolio'], ['github', 'GitHub'], ['linkedin', 'LinkedIn']];
@@ -59,7 +61,7 @@ function Member({ id }) {
 
   return (
     <>
-    <WorldBg kind="network" />
+    <WorldBg kind={m.domain.bg} />
     <main className="dim dim--member" ref={root} data-dim="equipe">
       <header className="dim-head me-head">
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
@@ -72,6 +74,7 @@ function Member({ id }) {
         <div className="me__chips">
           <span className="me__chip">{m.name}</span>
           <span className="me__chip me__chip--accent">{m.role}</span>
+          <span className="me__chip me__chip--domain">Son domaine : {m.domain.area}</span>
         </div>
       </header>
 
@@ -79,6 +82,8 @@ function Member({ id }) {
         <Glyph name="trait" className="glyph me__mark" />
         <p>« {quoteWords.map((w, k) => <span className="w" key={k}>{w} </span>)}»</p>
       </section>
+
+      <Domain m={m} />
 
       <section className="lab" aria-label="Compétences">
         <p className="next__kicker lab__kicker">Le laboratoire · compétences</p>
@@ -92,19 +97,24 @@ function Member({ id }) {
         ))}
       </section>
 
-      <section className="me__grid">
-        <div className="me__bio reveal">
-          <p className="next__kicker">Biographie</p>
-          <p>{m.bio}</p>
+      <section className="me__bio reveal">
+        <p className="next__kicker">Biographie</p>
+        <p>{m.bio}</p>
+      </section>
+
+      <section className="me__work" aria-label="Projets réalisés ensemble">
+        <div className="me__work-head reveal">
+          <p className="next__kicker">Projets réalisés ensemble · 4 hackathons</p>
+          <h2 className="me__work-title">Ce que l'équipe a construit,<br />vu depuis <em>{m.domain.area}</em>.</h2>
         </div>
-        <div className="me__work reveal">
-          <p className="next__kicker">Réalisations</p>
-          {m.work.map((w) => (
-            <PortalLink key={w.title} to="/projets" className="me__card">
-              <span className="me__card-title">{w.title}</span>
-              <span className="me__card-role">{w.role}</span>
-              <span className="me__card-text">{w.text}</span>
-              <span className="me__card-go">Voir le projet →</span>
+        <div className="me__cards">
+          {projects.map((p) => (
+            <PortalLink key={p.id} to={`/projets#${p.id}`} title={p.name} className={`me__card reveal${p.win ? ' is-win' : ''}`}>
+              <span className="me__card-top"><span className="me__card-num">{p.num}</span><span className="me__card-event">{p.event}</span>{p.win && <span className="me__card-win">Vainqueur</span>}</span>
+              <span className="me__card-title">{p.name}</span>
+              <span className="me__card-role">Rôle : {m.role}</span>
+              <span className="me__card-text">{m.lens[p.id]}</span>
+              <span className="me__card-go">Entrer dans le projet →</span>
             </PortalLink>
           ))}
         </div>

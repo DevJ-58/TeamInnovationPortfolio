@@ -90,7 +90,7 @@ export default function Contact() {
 
   return (
     <>
-    <WorldBg kind="dots" />
+    <WorldBg kind="ruled" />
     <main className="dim dim--contact" ref={root} data-dim="contact">
       <header className="dim-head ct-head">
         <canvas className="trail" ref={canvas} aria-hidden="true" />

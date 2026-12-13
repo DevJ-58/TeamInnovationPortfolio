@@ -1,19 +1,19 @@
 /**
- * Fonds animés des mondes, dessinés en 2D (aplats, aucun dégradé).
- * Chaque monde a sa propre matière :
- *  - network : des nœuds qui dérivent et se relient (l'équipe)
- *  - terrain : des lignes de relief qui ondulent (le parcours, la route)
- *  - dots    : une grille de points qui s'écarte sous le pointeur (le contact)
- *  - sonar   : des ondes qui partent du centre (les projets)
- * La vitesse du défilement agite la matière.
+ * Fonds des mondes : des structures fines, comme sur un plan ou une page bien composée.
+ * Des traits d'un pixel, presque transparents, aucun dégradé, aucune particule.
+ * Rien ne bouge seul : le fond ne suit que le défilement (léger décalage, effet de profondeur).
+ *
+ *  columns   : la grille de mise en page (l'équipe, le design)
+ *  ruler     : une règle graduée qui mesure le chemin (le parcours)
+ *  blueprint : un plan technique quadrillé, repères aux coins (les projets, l'infrastructure)
+ *  ruled     : du papier à lettre, une marge (le contact)
+ *  code      : des lignes numérotées, une gouttière (le backend)
+ *  table     : rangées et colonnes d'une table (les bases de données)
+ *  plot      : les axes gradués d'un graphique (l'IA, les mesures)
  */
 
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
-
-// Bruit 1D lissé (somme de sinus) : assez organique, très léger
-const wave = (x, t, k) => Math.sin(x * 1.7 + t * 0.9 + k) * 0.5 + Math.sin(x * 3.1 - t * 1.3 + k * 2.1) * 0.3 + Math.sin(x * 5.3 + t * 0.6 + k * 0.7) * 0.2;
+const MONO = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
 
 export class Field {
   constructor(canvas, kind) {
@@ -21,28 +21,19 @@ export class Field {
     this.ctx = canvas.getContext('2d');
     this.kind = kind;
     this.mobile = matchMedia('(max-width: 800px)').matches;
-    this.dpr = Math.min(devicePixelRatio || 1, this.mobile ? 1.5 : 2);
-    this.px = -9999; this.py = -9999;
-    this.energy = 0;
-    this.lastY = scrollY;
-    this.t = 0;
+    this.dpr = Math.min(devicePixelRatio || 1, 2);
+    this.y = -1;
     this.colors();
     this.resize();
-    this.seed();
 
-    this._resize = () => { this.resize(); this.seed(); };
-    this._move = (e) => { this.px = e.clientX; this.py = e.clientY; };
-    this._leave = () => { this.px = this.py = -9999; };
+    this._resize = () => { this.mobile = matchMedia('(max-width: 800px)').matches; this.resize(); this.draw(); };
     addEventListener('resize', this._resize);
-    addEventListener('pointermove', this._move, { passive: true });
-    document.addEventListener('pointerleave', this._leave);
-    this._obs = new MutationObserver(() => this.colors());
+    this._obs = new MutationObserver(() => { this.colors(); this.draw(); });
     this._obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-world'] });
   }
 
   colors() {
     this.fg = css('--fg') || '#e9eae6';
-    this.bg = css('--bg') || '#1c2430';
     this.ac = '#7b61ff';
   }
 
@@ -52,139 +43,131 @@ export class Field {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  seed() {
-    const r = rng(11);
-    const { w, h } = this;
-    if (this.kind === 'network') {
-      const n = this.mobile ? 34 : 70;
-      this.nodes = Array.from({ length: n }, (_, i) => ({
-        x: r() * w, y: r() * h, vx: (r() - 0.5) * 0.25, vy: (r() - 0.5) * 0.25,
-        big: i < 5, rad: i < 5 ? 5 : 1.6 + r() * 1.6,
-      }));
-    } else if (this.kind === 'dots') {
-      const gap = this.mobile ? 26 : 30;
-      this.grid = [];
-      for (let y = gap / 2; y < h + gap; y += gap) for (let x = gap / 2; x < w + gap; x += gap) this.grid.push({ x, y, s: 0 });
-    }
-  }
-
+  // On ne redessine que si la page a bougé
   start() {
     if (this.running) return;
     this.running = true;
-    const loop = (now) => {
+    const loop = () => {
       if (!this.running) return;
-      const dt = Math.min(0.05, (now - (this.prev || now)) / 1000);
-      this.prev = now;
-      if (!document.hidden) this.frame(dt);
+      if (scrollY !== this.y) this.draw();
       this.raf = requestAnimationFrame(loop);
     };
+    this.draw();
     this.raf = requestAnimationFrame(loop);
   }
-  stop() { this.running = false; cancelAnimationFrame(this.raf); this.prev = 0; }
+  stop() { this.running = false; cancelAnimationFrame(this.raf); }
+  frame() { this.draw(); }
 
-  frame(dt) {
-    const v = Math.abs(scrollY - this.lastY);
-    this.lastY = scrollY;
-    this.energy += (Math.min(1, v / 60) - this.energy) * 0.08;
-    this.t += dt * (1 + this.energy * 3);
+  draw() {
+    this.y = scrollY;
     const { ctx, w, h } = this;
     ctx.clearRect(0, 0, w, h);
-    this[this.kind]?.(ctx, w, h);
-  }
-
-  network(ctx, w, h) {
-    const N = this.nodes, D = this.mobile ? 110 : 150;
-    const push = 1 + this.energy * 6;
-    for (const n of N) {
-      n.x += n.vx * push; n.y += n.vy * push - this.energy * 0.6;
-      const dx = n.x - this.px, dy = n.y - this.py, d = Math.hypot(dx, dy);
-      if (d < 140 && d > 0) { n.x += (dx / d) * 1.4; n.y += (dy / d) * 1.4; }
-      if (n.x < -20) n.x = w + 20; if (n.x > w + 20) n.x = -20;
-      if (n.y < -20) n.y = h + 20; if (n.y > h + 20) n.y = -20;
-    }
     ctx.lineWidth = 1;
-    ctx.strokeStyle = this.fg;
-    for (let i = 0; i < N.length; i++) {
-      for (let j = i + 1; j < N.length; j++) {
-        const a = N[i], b = N[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < D) {
-          ctx.globalAlpha = (1 - d / D) * 0.1;
-          if (a.big || b.big) { ctx.strokeStyle = this.ac; ctx.globalAlpha *= 2; }
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          ctx.strokeStyle = this.fg;
-        }
+    this[this.kind]?.(ctx, w, h, scrollY);
+    ctx.globalAlpha = 1;
+  }
+
+  line(x0, y0, x1, y1, a, color = this.fg) {
+    const { ctx } = this;
+    ctx.globalAlpha = a; ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, Math.round(y0) + 0.5); ctx.lineTo(Math.round(x1) + 0.5, Math.round(y1) + 0.5); ctx.stroke();
+  }
+  text(s, x, y, a, align = 'left') {
+    const { ctx } = this;
+    ctx.globalAlpha = a; ctx.fillStyle = this.fg; ctx.font = MONO; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+  }
+  pad() { return this.mobile ? 20 : Math.max(32, this.w * 0.04); }
+
+  columns(ctx, w, h, sy) {
+    const p = this.pad(), n = this.mobile ? 4 : 12, cw = (w - 2 * p) / n;
+    for (let i = 0; i <= n; i++) this.line(p + i * cw, 0, p + i * cw, h, 0.06);
+    // une colonne passe en violet, elle avance d'un cran par écran défilé
+    const k = Math.floor(sy / h) % n;
+    this.line(p + k * cw, 0, p + k * cw, h, 0.32, this.ac);
+    // des repères + aux croisements, qui défilent plus lentement que la page
+    const gap = 180, off = -((sy * 0.35) % gap);
+    for (let y = off; y < h + gap; y += gap) {
+      for (let i = 0; i <= n; i++) {
+        const x = p + i * cw;
+        this.line(x - 5, y, x + 5, y, 0.18);
       }
     }
-    for (const n of N) {
-      ctx.globalAlpha = n.big ? 0.45 : 0.16;
-      ctx.fillStyle = n.big ? this.ac : this.fg;
-      ctx.beginPath(); ctx.arc(n.x, n.y, n.rad, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
   }
 
-  terrain(ctx, w, h) {
-    const rows = this.mobile ? 22 : 34, cols = this.mobile ? 50 : 90;
-    const top = h * 0.66, gap = (h * 0.4) / rows, t = this.t * 0.5;
-    const amp = 30 + this.energy * 40;
-    for (let r = 0; r < rows; r++) {
-      const y0 = top + r * gap;
-      ctx.beginPath();
-      for (let c = 0; c <= cols; c++) {
-        const u = c / cols, x = u * w;
-        const mid = Math.exp(-Math.pow((u - 0.5 - Math.sin(t * 0.2 + r * 0.05) * 0.12) / 0.2, 2));
-        const near = Math.exp(-Math.pow((x - this.px) / 120, 2) - Math.pow((y0 - this.py) / 160, 2));
-        const y = y0 - (Math.abs(wave(u * 4, t, r * 0.7)) * mid * amp + near * 40);
-        c ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      }
-      ctx.lineTo(w, h + 10); ctx.lineTo(0, h + 10); ctx.closePath();
-      ctx.fillStyle = this.bg; ctx.globalAlpha = 1; ctx.fill();
-      ctx.strokeStyle = r % 7 === 3 ? this.ac : this.fg;
-      ctx.globalAlpha = r % 7 === 3 ? 0.4 : 0.1;
-      ctx.lineWidth = r % 7 === 3 ? 1.6 : 1;
-      ctx.stroke();
+  ruler(ctx, w, h, sy) {
+    const x = w - (this.mobile ? 14 : 34), step = 12, off = -(sy % step), first = Math.floor(sy / step);
+    this.line(x, 0, x, h, 0.1);
+    for (let i = 0, y = off; y < h + step; i++, y += step) {
+      const n = first + i, major = n % 10 === 0, mid = n % 5 === 0;
+      this.line(x - (major ? 16 : mid ? 10 : 5), y, x, y, major ? 0.3 : 0.14);
+      if (major && !this.mobile) this.text(String(n / 10).padStart(3, '0'), x - 22, y, 0.35, 'right');
     }
-    ctx.globalAlpha = 1;
+    // le curseur : là où l'on se trouve sur la route
+    this.line(x - 26, h / 2, x + 8, h / 2, 0.8, this.ac);
+    // l'horizon : quelques lignes longues, très lentes
+    const gap = h * 0.5, o2 = -((sy * 0.2) % gap);
+    for (let y = o2; y < h + gap; y += gap) this.line(0, y, x - 30, y, 0.05);
   }
 
-  dots(ctx) {
-    const R = this.mobile ? 90 : 150;
-    for (const d of this.grid) {
-      const dx = d.x - this.px, dy = d.y - this.py, dist = Math.hypot(dx, dy);
-      const target = dist < R ? 1 - dist / R : 0;
-      d.s += (target - d.s) * 0.12;
-      const off = d.s * 16;
-      const x = d.x + (dist ? (dx / dist) * off : 0), y = d.y + (dist ? (dy / dist) * off : 0) + Math.sin(this.t * 1.4 + d.x * 0.02) * this.energy * 6;
-      ctx.globalAlpha = 0.1 + d.s * 0.6;
-      ctx.fillStyle = d.s > 0.25 ? this.ac : this.fg;
-      ctx.beginPath(); ctx.arc(x, y, 1.3 + d.s * 3.2, 0, Math.PI * 2); ctx.fill();
+  blueprint(ctx, w, h, sy) {
+    const g = this.mobile ? 32 : 40, off = -((sy * 0.35) % (g * 5));
+    for (let i = 0, x = 0; x < w + g; i++, x += g) this.line(x, 0, x, h, i % 5 ? 0.03 : 0.07);
+    for (let i = 0, y = off; y < h + g; i++, y += g) this.line(0, y, w, y, i % 5 ? 0.03 : 0.07);
+    // repères de calage aux quatre coins, fixes
+    const m = this.mobile ? 16 : 28, r = 7;
+    for (const [cx, cy] of [[m, m + 60], [w - m, m + 60], [m, h - m], [w - m, h - m]]) {
+      this.line(cx - 14, cy, cx + 14, cy, 0.5, this.ac);
+      this.line(cx, cy - 14, cx, cy + 14, 0.5, this.ac);
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = this.ac;
+      ctx.beginPath(); ctx.arc(cx + 0.5, cy + 0.5, r, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
   }
 
-  sonar(ctx, w, h) {
-    const cx = w * 0.5, cy = h * 0.5, max = Math.hypot(w, h) * 0.6;
-    const n = 7, t = this.t * 0.22;
-    ctx.lineWidth = 1.2;
-    for (let i = 0; i < n; i++) {
-      const p = (t + i / n) % 1;
-      ctx.globalAlpha = (1 - p) * 0.14;
-      ctx.strokeStyle = i % 3 === 0 ? this.ac : this.fg;
-      ctx.beginPath(); ctx.arc(cx, cy, p * max, 0, Math.PI * 2); ctx.stroke();
+  ruled(ctx, w, h, sy) {
+    const g = 34, off = -((sy * 0.5) % g), mx = this.mobile ? 14 : w * 0.06;
+    for (let y = off; y < h + g; y += g) this.line(0, y, w, y, 0.055);
+    this.line(mx, 0, mx, h, 0.35, this.ac);
+  }
+
+  code(ctx, w, h, sy) {
+    const g = 28, gut = this.mobile ? 34 : 56, off = -((sy * 0.5) % g), first = Math.floor((sy * 0.5) / g);
+    for (let i = 0, y = off; y < h + g; i++, y += g) {
+      this.line(gut, y, w, y, 0.04);
+      this.text(String(first + i + 1), gut - 10, y + g / 2, 0.22, 'right');
     }
-    // le balayage
-    const a = this.t * 0.5;
-    ctx.globalAlpha = 0.08; ctx.strokeStyle = this.ac; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * max, cy + Math.sin(a) * max); ctx.stroke();
-    ctx.globalAlpha = 1;
+    this.line(gut, 0, gut, h, 0.1);
+    // la ligne courante
+    const cy = Math.floor(h / 2 / g) * g + off + g;
+    this.line(gut + 1, cy - g + 2, gut + 1, cy - 2, 0.7, this.ac);
+  }
+
+  table(ctx, w, h, sy) {
+    const p = this.pad(), g = 46, off = -((sy * 0.5) % g);
+    const cols = this.mobile ? [0.4] : [0.18, 0.42, 0.62, 0.8];
+    for (let y = off; y < h + g; y += g) this.line(p, y, w - p, y, 0.055);
+    this.line(p, 0, p, h, 0.08); this.line(w - p, 0, w - p, h, 0.08);
+    cols.forEach((c) => this.line(p + c * (w - 2 * p), 0, p + c * (w - 2 * p), h, 0.05));
+    // la clé primaire : la première colonne, en violet
+    this.line(p + 3, 0, p + 3, h, 0.3, this.ac);
+  }
+
+  plot(ctx, w, h, sy) {
+    const p = this.pad(), ox = p + (this.mobile ? 10 : 40), oy = h - (this.mobile ? 90 : 70);
+    const g = this.mobile ? 60 : 90, off = -((sy * 0.3) % g);
+    for (let x = ox + g; x < w; x += g) this.line(x, 0, x, oy, 0.035);
+    for (let y = oy + off; y > 0; y -= g) this.line(ox, y, w, y, 0.035);
+    this.line(ox, 0, ox, oy, 0.16); this.line(ox, oy, w - p, oy, 0.16);
+    for (let x = ox, i = 0; x < w - p; x += g / 3, i++) this.line(x, oy, x, oy + (i % 3 ? 4 : 9), 0.22);
+    for (let y = oy, i = 0; y > 0; y -= g / 3, i++) this.line(ox - (i % 3 ? 4 : 9), y, ox, y, 0.22);
+    // l'origine
+    ctx.globalAlpha = 0.8; ctx.fillStyle = this.ac;
+    ctx.beginPath(); ctx.arc(ox + 0.5, oy + 0.5, 3.5, 0, Math.PI * 2); ctx.fill();
   }
 
   dispose() {
     this.stop();
     removeEventListener('resize', this._resize);
-    removeEventListener('pointermove', this._move);
-    document.removeEventListener('pointerleave', this._leave);
     this._obs.disconnect();
   }
 }

@@ -39,12 +39,25 @@
 .lab__row:nth-child(odd) .lab__item { color: transparent; -webkit-text-stroke: 1.5px var(--fg); }
 .lab__item i { width: 0.22em; height: 0.22em; border-radius: 50%; background: var(--accent); flex: none; }
 
-.me__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; padding: 6vh var(--pad) 12vh; }
-.me__bio p:last-child { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.55; }
+.me__chip--domain { background: var(--violet); color: var(--pierre); box-shadow: none; }
+.me__bio { padding: 6vh var(--pad) 10vh; }
+.me__bio p:last-child { margin: 0; max-width: 46rem; font-size: clamp(1.2rem, 1.9vw, 1.9rem); line-height: 1.45; letter-spacing: -0.01em; }
+.me__work { padding: 4vh var(--pad) 14vh; }
+.me__work-title { margin: 1.5vh 0 6vh; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; font-size: clamp(2.2rem, 4.6vw, 5.6rem); }
+.me__work-title em { font-style: normal; color: var(--accent); }
+.me__cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
 .me__card {
-  display: grid; gap: 0.5rem; padding: 2rem; border-radius: 26px; background: var(--fg); color: var(--bg);
+  display: grid; gap: 0.5rem; align-content: start; padding: 2rem; border-radius: 26px; background: var(--fg); color: var(--bg);
   transition: transform 0.6s var(--ease-out), background-color 0.4s;
 }
+.me__card.is-win { background: var(--violet); color: var(--pierre); }
+.me__card-top { display: flex; align-items: center; gap: 0.8rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.4rem; }
+.me__card-num { font-family: var(--font-display); color: var(--violet); }
+.me__card.is-win .me__card-num { color: var(--ardoise); }
+.me__card-event { opacity: 0.7; }
+.me__card-win { margin-left: auto; padding: 0.3rem 0.7rem; border-radius: 99px; background: var(--ardoise); color: var(--pierre); }
+.me__card.is-win .me__card-role { color: var(--ardoise); }
+.me__card.is-win:hover { background: var(--fg); color: var(--bg); }
 .me__card:hover { transform: translateY(-8px) rotate(-1deg); background: var(--accent); color: var(--pierre); }
 .me__card-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 4vw, 4rem); letter-spacing: -0.05em; line-height: 0.9; }
 .me__card-role { font-weight: 600; color: var(--violet); }
@@ -72,7 +85,7 @@
 @media (max-width: 900px) {
   .me__photo { left: var(--pad); right: var(--pad); width: auto; top: 9rem; bottom: 40vh; }
   .me__name { font-size: 22vw; }
-  .me__grid { grid-template-columns: 1fr; }
+  .me__cards { grid-template-columns: 1fr; }
   .lab__track { padding-left: 46vw; }
   .lab__item { font-size: 11vw; }
   .me__nextrow { flex-direction: row; }

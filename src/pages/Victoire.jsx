@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, useGSAP, reduceMotion } from '../lib/gsap';
 import { useEnter } from '../lib/useEnter';
 import Next from '../components/Next';
 import PortalLink from '../components/PortalLink';
+import Rosette from '../components/Rosette';
 import '../styles/victoire.css';
 
 const HOURS = [
@@ -40,12 +41,20 @@ export default function Victoire() {
 
   useEnter(root, (tl) => {
     tl.from('.vic-stage', { opacity: 0, scale: 0.9, duration: 1.6 }, 0)
+      .fromTo('.rosette__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.06, ease: 'power2.inOut' }, 0.1)
+      .fromTo('.rosette__ticks', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 1)
       .from('.vic-head__date > *', { opacity: 0, y: 20, stagger: 0.08, duration: 0.8 }, 0.8);
   });
 
   useGSAP(() => {
     if (reduceMotion()) { setHour(24); timeRef.current.textContent = '24:00'; return; }
     ScrollTrigger.create({ trigger: '.vic-head', start: 'top top', end: 'bottom top', onUpdate: (st) => trophy.current?.setScroll(st.progress) });
+    // La rosace tourne avec le défilement, ses bandes en sens contraire : lent, mécanique, précis
+    const head = { trigger: '.vic-head', start: 'top top', end: 'bottom top', scrub: true };
+    gsap.fromTo('.rosette__ring', { rotation: 0 }, { rotation: 24, ease: 'none', svgOrigin: '0 0', scrollTrigger: head });
+    gsap.fromTo('.rosette__outer', { rotation: 0 }, { rotation: -18, ease: 'none', svgOrigin: '0 0', scrollTrigger: head });
+    gsap.fromTo('.rosette__inner', { rotation: 0 }, { rotation: 30, ease: 'none', svgOrigin: '0 0', scrollTrigger: head });
+    gsap.fromTo('.vic-rose', { scale: 1 }, { scale: 1.25, ease: 'none', scrollTrigger: head });
 
     // Les 24 heures : l'horloge avance avec le défilement
     const clock = { h: 0 };
@@ -81,6 +90,7 @@ export default function Victoire() {
     <main className="dim dim--victoire" ref={root} data-dim="victoire">
       <header className="dim-head vic-head">
         <p className="dim-head__coord">Dimension 03 / 05<br />La victoire · Aduti Hackathon</p>
+        <div className="vic-rose"><Rosette /></div>
         <canvas className="vic-stage" ref={stage} aria-hidden="true" />
         <h1 className="dim-head__title vic-head__title">
           <span className="mask"><span>Premiers.</span></span>

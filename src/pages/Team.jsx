@@ -59,7 +59,7 @@ export default function Team() {
 
   return (
     <>
-    <WorldBg kind="network" />
+    <WorldBg kind="columns" />
     <main className="dim dim--team" ref={root} data-dim="equipe">
       <header className="dim-head team-head">
         <p className="dim-head__coord">Dimension 01 / 05<br />L'équipe · 5 membres</p>
