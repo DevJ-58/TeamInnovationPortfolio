@@ -1,0 +1,36 @@
+<html><head><style>
+body{margin:0;background:#dcdad6;font-family:'Inter Display',sans-serif;width:1600px}
+h1{font-size:44px;margin:0;letter-spacing:-1px}.sub{color:#444;font-size:19px;margin-top:8px;line-height:1.4}
+.card{margin:0 48px 28px;border-radius:24px;overflow:hidden;background:#fff}
+.head{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;font-size:15px;color:#333}
+.head b{font-size:24px;letter-spacing:-.6px;color:#111}
+.sw{display:flex;gap:14px}.sw span{display:flex;align-items:center;gap:6px}.sw i{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.15)}
+.duo{display:grid;grid-template-columns:1fr 1fr}
+.m{padding:26px 32px 28px;height:236px;position:relative}
+nav{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+nav .k{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:1px;opacity:.6}
+.big{font-size:86px;font-weight:800;line-height:.86;letter-spacing:-4px;margin-top:22px}
+.row{display:flex;gap:10px;align-items:center;margin-top:20px}
+.btn{padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px}
+.gh{padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;border:1.5px solid}
+.tag{position:absolute;right:32px;bottom:28px;text-align:right;font-size:12px}
+.tag b{font-size:44px;letter-spacing:-2px;display:block;line-height:1}
+</style></head><body>
+<div style="padding:44px 48px 28px"><h1>Palettes · tour 2 — chacune en mode clair ET sombre</h1><div class="sub">Même logique que tes vidéos : 2 couleurs calmes qui s'inversent entre les modes (60 % / 30 %) + 1 accent fixe (10 %) qui doit tenir sur les deux fonds.<br>Le chiffre « contraste » indique si l'accent reste lisible sur le fond clair / sombre (≥ 3 = bon pour boutons et grands chiffres).</div></div>
+<div id="c"></div>
+<script>
+const L=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const x=L(a),y=L(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};
+const logo=(fg,ac)=>`<svg width="26" height="26" viewBox="0 0 256 256"><g transform="translate(10 4)"><g fill="none" stroke="${fg}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M96 40V164A40 40 0 0 0 176 164V96"/><path d="M60 96H136"/></g><circle cx="176" cy="48" r="20" fill="${ac}"/></g></svg>`;
+const P=[
+["1 · Graphite & Bleu électrique","Sobre, précis, très produit tech (façon Linear/Vercel).","#1F2125","#F4F3EF","#2F6BFF","Graphite","Porcelaine","Bleu électrique"],
+["2 · Forêt & Citron","Calme et vivant : la nature + l'énergie. Très original pour une équipe tech.","#17301F","#ECE4D3","#C6F432","Vert forêt","Sable","Citron"],
+["3 · Minuit & Corail","Élégant, contrasté, chaleureux. Le corail donne de l'émotion aux victoires.","#111111","#EADBC8","#FF6B5B","Noir","Champagne","Corail"],
+["4 · Marine & Ambre","Sérieux et lumineux : l'ambre évoque le trophée, l'or de la victoire.","#14213D","#F4EDE0","#FFB020","Bleu marine","Crème","Ambre"],
+["5 · Ardoise & Violet","Moderne et créatif ; garde un lien avec le violet de l'ancien logo.","#1C2430","#E9EAE6","#7B61FF","Ardoise","Pierre","Violet électrique"],
+["6 · Cacao & Jade","Chaud, terreux, africain sans cliché ; le jade apporte la fraîcheur.","#261C17","#F2EBE1","#1FB58F","Cacao","Lin","Jade"],
+["7 · Bleu nuit & Pastèque","Nocturne et audacieux, le rose casse vraiment l'ambiance.","#0E1726","#EEF1F4","#FF5C93","Bleu nuit","Glace","Rose pastèque"],
+["8 · Prune & Menthe","Doux et inattendu, très « soft », mémorable.","#2B1B2E","#F5E9EE","#3DDC97","Prune","Poudre","Menthe"]];
+const mode=(bg,fg,ac,lab)=>`<div class="m" style="background:${bg};color:${fg}"><nav>${logo(fg,ac)}team innovation<span class="k">${lab}</span></nav><div class="big">Team<br>Innovation</div><div class="row"><span class="btn" style="background:${ac};color:${L(ac)>.25?'#111':'#fff'}">Notre parcours</span><span class="gh" style="border-color:${fg}">L'équipe</span></div><div class="tag"><b>17<sup style="font-size:.4em">e</sup> → 10<sup style="font-size:.4em">e</sup> → <span style="color:${ac}">1<sup style="font-size:.4em">er</sup></span></b>Abihack · Vibeathon · Aduti</div></div>`;
+P.forEach(([n,d,dk,lt,ac,a,b,c])=>document.getElementById('c').insertAdjacentHTML('beforeend',`<div class="card"><div class="head"><div><b>${n}</b> &nbsp;— ${d}</div><div class="sw"><span><i style="background:${dk}"></i>${a} ${dk}</span><span><i style="background:${lt}"></i>${b} ${lt}</span><span><i style="background:${ac}"></i>${c} ${ac}</span><span style="opacity:.7">contraste ${cr(ac,lt)} / ${cr(ac,dk)}</span></div></div><div class="duo">${mode(lt,dk,ac,'MODE CLAIR')}${mode(dk,lt,ac,'MODE SOMBRE')}</div></div>`));
+</script></body></html>
