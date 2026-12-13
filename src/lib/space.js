@@ -24,7 +24,8 @@ const FREE = 'cvxa';
 
 /**
  * Écoute, sur la page du membre `id` :
- *  - au clavier : Ctrl maintenu + des lettres, envoyées au relâchement de Ctrl ;
+ *  - au clavier : Ctrl maintenu + des lettres, envoyées au relâchement de Ctrl
+ *    (ou les mêmes lettres tapées sans Ctrl, envoyées après une courte pause) ;
  *  - au toucher : un appui long sur le nom, puis un chemin de cases (grille 3 × 3 de l'en-tête).
  * `onOpen` est appelé quand le serveur reconnaît la séquence.
  */
@@ -41,10 +42,20 @@ export function useKnock(id, zone, onOpen) {
     };
 
     // --- clavier ---
+    // Si un navigateur garde ses raccourcis (Ctrl+F…), on peut aussi taper la combinaison
+    // sans Ctrl, n'importe où sur la page (hors champ de saisie) : envoi après une courte pause.
+    let typed = ''; let pause = 0;
+    const editable = (t) => t?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
     const down = (e) => {
       if (e.key === 'Control') { keys = ''; return; }
-      if (!e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : '';
+      if (!e.ctrlKey && !e.altKey && !e.metaKey && !editable(e.target)) {
+        if (k < 'a' || k > 'z') { typed = ''; return; }
+        typed += k; clearTimeout(pause);
+        pause = setTimeout(() => { const v = typed; typed = ''; if (v.length >= 3) send('keys', v); }, 900);
+        return;
+      }
+      if (!e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
       if (k < 'a' || k > 'z') return;
       if (keys || !FREE.includes(k)) e.preventDefault(); // Ctrl+R, Ctrl+F… ne doivent pas interrompre
       keys += k;
@@ -54,7 +65,7 @@ export function useKnock(id, zone, onOpen) {
       const v = keys; keys = '';
       if (v.length >= 3) send('keys', v);
     };
-    const blur = () => { keys = ''; };
+    const blur = () => { keys = ''; typed = ''; };
 
     // --- toucher ---
     const el = zone.current;
@@ -108,7 +119,7 @@ export function useKnock(id, zone, onOpen) {
       el?.removeEventListener('pointerup', pup);
       el?.removeEventListener('pointercancel', pcancel);
       el?.removeEventListener('contextmenu', menu);
-      clearTimeout(hold); clearTimeout(wait);
+      clearTimeout(hold); clearTimeout(wait); clearTimeout(pause);
     };
   }, [id, zone, onOpen]);
 }
