@@ -72,16 +72,6 @@ export default function Victoire() {
       scrollTrigger: { trigger: '.final', start: 'top 55%', toggleActions: 'play none none reverse' },
     });
     gsap.fromTo('.podium__crown', { y: -120, opacity: 0 }, { y: 0, opacity: 1, ease: 'bounce.out', duration: 1.2, delay: 1, scrollTrigger: { trigger: '.final', start: 'top 55%', toggleActions: 'play none none reverse' } });
-
-    // Le prix : le compteur monte
-    const n = { v: 0 };
-    const el = root.current.querySelector('.prize__num');
-    gsap.fromTo(n, { v: 0 }, {
-      v: 204000, duration: 2.2, ease: 'expo.out',
-      onUpdate: () => { el.textContent = Math.round(n.v).toLocaleString('fr-FR'); },
-      scrollTrigger: { trigger: '.prize', start: 'top 65%', toggleActions: 'play none none reverse' },
-    });
-    gsap.fromTo('.stamp', { scale: 2.6, opacity: 0, rotate: -30 }, { scale: 1, opacity: 1, rotate: -12, duration: 0.7, ease: 'back.out(2)', scrollTrigger: { trigger: '.prize', start: 'top 45%', toggleActions: 'play none none reverse' } });
   }, { scope: root });
 
   const step = [...HOURS].reverse().find(([t]) => hour >= t - 0.001) || HOURS[0];
@@ -139,20 +129,6 @@ export default function Victoire() {
               <p className="podium__label">{i === 2 ? 'Team Innovation' : 'Finaliste'}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className="prize" aria-label="Le prix">
-        <p className="next__kicker">Le prix</p>
-        <p className="prize__line"><span className="prize__num">204 000</span> <span className="prize__unit">F CFA</span></p>
-        <p className="prize__sub">Et surtout : la preuve que chaque nuit blanche comptait.</p>
-        <div className="stamp" aria-hidden="true">
-          <svg viewBox="0 0 200 200">
-            <defs><path id="stamp-path" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0" /></defs>
-            <circle cx="100" cy="100" r="96" className="stamp__disc" />
-            <text><textPath href="#stamp-path" textLength="460">VAINQUEURS · ADUTI 2026 · VAINQUEURS ·</textPath></text>
-            <text x="100" y="122" className="stamp__one">1</text>
-          </svg>
         </div>
       </section>
 

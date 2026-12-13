@@ -55,18 +55,6 @@
 .podium__label { margin: 0; padding: 0.8rem 0 0; font-size: 0.8rem; font-weight: 600; text-align: center; border-top: 2.5px solid var(--ardoise); width: 100%; }
 .podium__col.is-us .podium__label { color: var(--pierre); }
 
-/* Le prix */
-.prize { position: relative; padding: 14vh var(--pad); background: var(--pierre); color: var(--ardoise); overflow: hidden; }
-.prize .next__kicker { color: rgb(28 36 48 / 0.6); }
-.prize__line { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.06em; line-height: 0.85; font-size: clamp(4rem, 15vw, 19rem); font-variant-numeric: tabular-nums; }
-.prize__unit { color: var(--violet); white-space: nowrap; }
-.prize__sub { margin: 4vh 0 0; max-width: 28rem; font-size: 1.2rem; line-height: 1.5; }
-.stamp { position: absolute; right: 6vw; top: 8vh; width: clamp(150px, 15vw, 230px); }
-.stamp svg { width: 100%; height: auto; display: block; }
-.stamp__disc { fill: var(--violet); }
-.stamp text { font-family: var(--font-body); font-weight: 700; font-size: 14px; letter-spacing: 0.1em; fill: var(--pierre); }
-.stamp .stamp__one { font-family: var(--font-display); font-weight: 800; font-size: 76px; text-anchor: middle; fill: var(--ardoise); }
-
 /* Le projet à venir */
 .soon { padding: 18vh var(--pad) 8vh; }
 .soon__title { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9; font-size: clamp(3rem, 8vw, 10rem); }
@@ -89,7 +77,6 @@
   .final { grid-template-columns: 1fr; }
   .podium { height: 46vh; }
   .podium__label { font-size: 0.6rem; }
-  .stamp { position: relative; right: auto; bottom: auto; margin-top: 5vh; width: 140px; }
 }
 .soon__go { display: inline-flex; gap: 0.6rem; margin-top: 4vh; padding: 1rem 1.6rem; border-radius: 999px; background: var(--ardoise); color: var(--pierre); font-weight: 600; transition: transform 0.5s var(--ease-out); }
 .soon__go:hover { transform: translateY(-4px) rotate(-2deg); }
