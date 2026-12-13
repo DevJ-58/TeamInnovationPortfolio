@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, useGSAP, reduceMotion, finePointer } from '../lib/gsap';
 import { getLenis } from '../lib/lenis';
 import { enterDelay } from '../lib/portal';
-import Logo from './Logo';
 
 /** Scène 00 — L'entrée : un monde en 3D qu'on traverse en défilant. */
 export default function Hero({ entered }) {
@@ -62,7 +61,7 @@ export default function Hero({ entered }) {
     if (reduceMotion()) return;
     gsap.set('.word', { yPercent: 110 });
     gsap.set('.hero__canvas', { opacity: 0, scale: 1.08 });
-    gsap.set(['.hero__ui .ui', '.badge'], { opacity: 0 });
+    gsap.set(['.hero__k', '.hero__cta'], { opacity: 0 });
   }, { scope: root });
 
   /* Entrée en scène, déclenchée par l'intro */
@@ -71,7 +70,7 @@ export default function Hero({ entered }) {
     gsap.timeline({ defaults: { ease: 'expo.out' }, delay: enterDelay() - 0.1 })
       .to('.hero__canvas', { opacity: 1, scale: 1, duration: 2.2 }, 0)
       .to('.word', { yPercent: 0, duration: 1.4, stagger: 0.09 }, 0.15)
-      .fromTo(['.hero__ui .ui', '.badge'], { y: 24 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07 }, 0.55);
+      .fromTo(['.hero__k', '.hero__cta'], { y: 24 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.12 }, 0.55);
   }, { scope: root, dependencies: [entered] });
 
   /* Défilement : le voyage, jusqu'au carrefour des portails.
@@ -94,9 +93,7 @@ export default function Hero({ entered }) {
       tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.05 }, at);
       if (out) tl.fromTo(sel, { opacity: 1, y: 0 }, { opacity: 0, y: -40, immediateRender: false, duration: 0.05 }, out);
     };
-    tl.fromTo('.line--team', { xPercent: 0, opacity: 1 }, { xPercent: -60, opacity: 0, duration: 0.12 }, 0)
-      .fromTo('.line--inno', { xPercent: 0, opacity: 1 }, { xPercent: 40, opacity: 0, duration: 0.12 }, 0)
-      .fromTo('.hero__ui', { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.08 }, 0)
+    tl.fromTo('.hero__pitch', { opacity: 1, scale: 1, filter: 'blur(0px)' }, { opacity: 0, scale: 1.12, filter: 'blur(8px)', duration: 0.1 }, 0)
       .fromTo('.progress span', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
     show('.waypoint--1', 0.15, 0.28);
     show('.waypoint--2', 0.37, 0.5);
@@ -117,24 +114,15 @@ export default function Hero({ entered }) {
       <div className="hero__stage">
         <canvas className="hero__canvas" ref={canvasRef} aria-hidden="true" />
 
-        <h1 className="hero__title">
-          <span className="line line--team"><span className="word">Team</span></span>
-          <span className="line line--inno"><span className="word">Innovation</span></span>
-        </h1>
-
-        <div className="hero__ui">
-          <p className="ui ui--chapter"><span className="ui__num">00</span><span>L'entrée</span></p>
-          <p className="ui ui--intro">Cinq étudiants développeurs. Des nuits de code, des hackathons, des idées qui deviennent des produits. <strong>Entrez dans notre monde.</strong></p>
-          <p className="ui ui--hint">Bougez la souris · survolez</p>
-          <a className="ui ui--cue" href="#porte" data-hover onClick={toHub}>
-            <span className="cue__line" /><span>Défiler pour entrer</span>
-          </a>
-          <div className="badge" aria-label="Lauréats de l'Aduti Hackathon, INP-HB 2026">
-            <svg viewBox="0 0 200 200" className="badge__ring" aria-hidden="true">
-              <defs><path id="badge-path" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1 -156 0" /></defs>
-              <text><textPath href="#badge-path" textLength="486">LAURÉATS · ADUTI HACKATHON · INP-HB 2026 ·</textPath></text>
-            </svg>
-            <Logo className="badge__logo" />
+        <div className="hero__pitch">
+          <div className="hero__card">
+          <p className="hero__k"><span>Team Innovation</span> · <span>Côte d'Ivoire</span> · <span>5 développeurs</span></p>
+          <h1 className="hero__title">
+            <span className="line"><span className="word">On transforme des problèmes</span></span>{' '}
+            <span className="line"><span className="word">réels en <em>applications</em>, le temps</span></span>{' '}
+            <span className="line"><span className="word">d'un hackathon.</span></span>
+          </h1>
+          <a className="hero__cta" href="#porte" data-hover onClick={toHub}>Entrer dans notre monde <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
