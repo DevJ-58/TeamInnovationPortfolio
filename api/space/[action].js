@@ -12,12 +12,12 @@ const send = (res, code, body) => {
 const body = (req) => (req.body && typeof req.body === 'object' ? req.body : {});
 
 const actions = {
-  // La combinaison (Ctrl + lettres) ou le chemin (mobile), tapés sur la page d'un membre
+  // La combinaison (clavier) ou les 5 touches sur le nom (mobile), sur la page d'un membre
   async knock(req, res) {
     if (req.method !== 'POST') return send(res, 405, {});
     const { id, kind, value } = body(req);
     await pause(350 + Math.random() * 250);
-    if (!knockMatches(id, kind === 'path' ? 'path' : 'keys', value)) return send(res, 200, { ok: false });
+    if (!knockMatches(id, kind === 'tap' ? 'tap' : 'keys', value)) return send(res, 200, { ok: false });
     setCookie(res, COOKIE.knock, token('k', id, { n: 0 }), knockAge);
     return send(res, 200, { ok: true });
   },

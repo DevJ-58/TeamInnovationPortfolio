@@ -1,5 +1,5 @@
 // Espace privé des membres : tout ce qui est secret reste ici, côté serveur.
-// Les combinaisons, chemins et mots de passe ne sont jamais envoyés au navigateur :
+// Les combinaisons et mots de passe ne sont jamais envoyés au navigateur :
 // ils vivent dans les variables d'environnement Vercel, sous forme d'empreintes.
 import { createHash, createHmac, scryptSync, timingSafeEqual, randomBytes } from 'node:crypto';
 
@@ -12,7 +12,6 @@ const MAX_TRIES = 5;             // essais de mot de passe par combinaison
 const json = (v) => { try { return JSON.parse(v || '{}'); } catch { return {}; } };
 const env = () => ({
   keys: json(process.env.SPACE_KEYS),           // { id: sha256(combinaison) }
-  paths: json(process.env.SPACE_PATHS),         // { id: sha256(chemin) }
   passwords: json(process.env.MEMBER_PASSWORDS),// { id: "sel:empreinte scrypt" }
   secret: process.env.SESSION_SECRET || '',
 });
@@ -30,19 +29,19 @@ const same = (a, b) => {
 const now = () => Math.floor(Date.now() / 1000);
 export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// --- combinaison (clavier) ou chemin (mobile) -----------------------------
+// --- combinaison (clavier) ou 5 touches sur le nom (mobile) -----------------
 export const normKeys = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 40);
-export const normPath = (s) => String(s || '').replace(/[^1-9]/g, '').slice(0, 24);
 
 export function knockMatches(id, kind, value) {
   const e = env();
-  const table = kind === 'path' ? e.paths : e.keys;
-  const v = kind === 'path' ? normPath(value) : normKeys(value);
-  if (!MEMBERS.includes(id) || !table[id] || v.length < 3) {
+  // mobile : 5 touches sur le nom ouvrent la connexion de ce membre (le mot de passe reste exigé)
+  if (kind === 'tap') return MEMBERS.includes(id) && Boolean(e.passwords[id]);
+  const v = normKeys(value);
+  if (!MEMBERS.includes(id) || !e.keys[id] || v.length < 3) {
     same(sha('x'), sha('y')); // même travail dans tous les cas
     return false;
   }
-  return same(sha(v), table[id]);
+  return same(sha(v), e.keys[id]);
 }
 
 // --- mot de passe -----------------------------------------------------------

@@ -26,7 +26,7 @@ const FREE = 'cvxa';
  * Écoute, sur la page du membre `id` :
  *  - au clavier : Ctrl maintenu + des lettres, envoyées au relâchement de Ctrl
  *    (ou les mêmes lettres tapées sans Ctrl, envoyées après une courte pause) ;
- *  - au toucher : un appui long sur le nom, puis un chemin de cases (grille 3 × 3 de l'en-tête).
+ *  - au toucher : 5 touches rapides sur le nom.
  * `onOpen` est appelé quand le serveur reconnaît la séquence.
  */
 export function useKnock(id, zone, onOpen) {
@@ -67,39 +67,20 @@ export function useKnock(id, zone, onOpen) {
     };
     const blur = () => { keys = ''; typed = ''; };
 
-    // --- toucher ---
+    // --- toucher : 5 touches rapides sur le nom ---
+    // (rien de secret ici : c'est le mot de passe, vérifié par le serveur, qui garde la porte)
     const el = zone.current;
-    let armed = 0; let path = ''; let hold = 0; let start = null; let wait = 0;
-    const disarm = () => { armed = 0; path = ''; clearTimeout(wait); };
-    const cell = (x, y) => {
-      const r = el.getBoundingClientRect();
-      const c = Math.min(2, Math.max(0, Math.floor(((x - r.left) / r.width) * 3)));
-      const l = Math.min(2, Math.max(0, Math.floor(((y - r.top) / r.height) * 3)));
-      return String(l * 3 + c + 1);
-    };
-    const pdown = (e) => {
-      start = { x: e.clientX, y: e.clientY, t: performance.now() };
-      clearTimeout(hold);
-      if (!armed && e.target.closest('.me__name')) {
-        hold = setTimeout(() => {
-          armed = Date.now(); path = '';
-          navigator.vibrate?.(12);
-          setTimeout(() => { if (armed && Date.now() - armed >= 15000) disarm(); }, 15000);
-        }, 700);
-      }
-    };
-    const pmove = (e) => {
-      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) { clearTimeout(hold); start = null; }
-    };
-    const pup = (e) => {
-      clearTimeout(hold);
+    let taps = 0; let last = 0; let start = null;
+    const pdown = (e) => { start = e.target.closest('.me__name') ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; };
+    const pmove = (e) => { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) start = null; };
+    const pup = () => {
       const s = start; start = null;
-      if (!armed || !s || performance.now() - s.t > 600) return; // l'appui long lui-même ne compte pas
-      path += cell(e.clientX, e.clientY);
-      clearTimeout(wait);
-      wait = setTimeout(() => { const v = path; disarm(); if (v.length >= 4) send('path', v); }, 1500);
+      if (!s || performance.now() - s.t > 500) return;
+      const now = performance.now();
+      taps = now - last < 700 ? taps + 1 : 1; last = now;
+      if (taps >= 5) { taps = 0; navigator.vibrate?.(12); send('tap', ''); }
     };
-    const pcancel = () => { clearTimeout(hold); start = null; };
+    const pcancel = () => { start = null; };
     const menu = (e) => { if (e.target.closest('.me__name')) e.preventDefault(); };
 
     addEventListener('keydown', down, true);
@@ -119,7 +100,7 @@ export function useKnock(id, zone, onOpen) {
       el?.removeEventListener('pointerup', pup);
       el?.removeEventListener('pointercancel', pcancel);
       el?.removeEventListener('contextmenu', menu);
-      clearTimeout(hold); clearTimeout(wait); clearTimeout(pause);
+      clearTimeout(pause);
     };
   }, [id, zone, onOpen]);
 }
