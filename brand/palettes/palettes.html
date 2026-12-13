@@ -1,0 +1,38 @@
+<html><head><style>
+body{margin:0;background:#e9e7e3;font-family:'Inter Display',sans-serif;width:1600px}
+h1{font-size:44px;margin:0;letter-spacing:-1px}.sub{color:#555;font-size:20px;margin-top:8px}
+.card{border-radius:28px;overflow:hidden;margin:0 56px 36px;display:grid;grid-template-columns:1fr 340px}
+.hero{padding:36px 48px 40px;position:relative;height:430px}
+nav{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:500}
+nav .l{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.5px}
+nav .m{display:flex;gap:28px;opacity:.75}
+.big{font-size:150px;font-weight:800;line-height:.86;letter-spacing:-7px;margin-top:46px}
+.row{display:flex;gap:16px;align-items:center;margin-top:34px}
+.btn{padding:14px 26px;border-radius:999px;font-weight:700;font-size:18px}
+.ghost{padding:14px 26px;border-radius:999px;font-weight:600;font-size:18px;border:1.5px solid}
+.tag{position:absolute;right:48px;bottom:40px;text-align:right;font-size:15px;line-height:1.4}
+.tag b{font-size:64px;letter-spacing:-3px;display:block;line-height:1}
+.side{padding:36px 32px;display:flex;flex-direction:column;justify-content:space-between}
+.sw{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:16px}
+.sw i{width:56px;height:56px;border-radius:14px;display:block;border:1px solid rgba(0,0,0,.12)}
+.bar{display:flex;height:22px;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
+.name{font-size:30px;font-weight:800;letter-spacing:-1px}
+</style></head><body>
+<div style="padding:48px 56px 32px"><h1>Palettes — tirées de tes vidéos (règle 60 / 30 / 10)</h1><div class="sub">2 couleurs calmes pour l'uniforme + 1 accent qui casse. Aplats uniquement. Le point du « i » du logo porte l'accent.</div></div>
+<div id="c"></div>
+<script>
+const logo=(fg,ac,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 256 256"><g transform="translate(10 4)"><g fill="none" stroke="${fg}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path d="M96 40V164A40 40 0 0 0 176 164V96"/><path d="M60 96H136"/></g><circle cx="176" cy="48" r="18" fill="${ac}"/></g></svg>`;
+const P=[
+["A · Minuit & Citron","Recommandée : sombre, immersive, très « tech ». Le citron ne sert que pour les victoires et les actions.","#0B0B0C","#F3EBDD","#C6F432","Noir minuit","Crème","Vert citron"],
+["B · Bleu égyptien & Corail","Profonde et sérieuse, chaleureuse grâce au corail. Plus « institutionnelle » (jurys, partenaires).","#03203D","#F0E5D8","#FF6B5B","Bleu égyptien","Sable","Corail"],
+["C · Sable, Moka & Pastèque","Claire, éditoriale, façon magazine. La plus originale et la plus douce, très typographique.","#F0E5D8","#474329","#FC5C9C","Sable doux","Vert moka","Rose pastèque"]];
+P.forEach(([n,d,a,b,c,na,nb,nc],k)=>{const light=k==2;const fg=light?b:b;
+document.getElementById('c').insertAdjacentHTML('beforeend',`<div class="card" style="background:${a}">
+<div class="hero" style="color:${fg}"><nav><div class="l">${logo(fg,c)}team innovation</div><div class="m"><span>Histoire</span><span>Équipe</span><span>Projets</span><span>Contact</span></div></nav>
+<div class="big">Team<br>Innovation</div>
+<div class="row"><span class="btn" style="background:${c};color:${light?b:a}">Voir notre parcours</span><span class="ghost" style="border-color:${fg};color:${fg}">L'équipe</span></div>
+<div class="tag"><b style="color:${fg}">17<sup style="font-size:.4em">e</sup> → 10<sup style="font-size:.4em">e</sup> → <span style="color:${c}">1<sup style="font-size:.4em">er</sup></span></b>Abihack · Vibeathon · Aduti Hackathon</div></div>
+<div class="side" style="background:${b};color:${a}"><div><div class="name">${n}</div><div style="font-size:16px;line-height:1.45;margin-top:10px;opacity:.85">${d}</div></div>
+<div><div class="sw"><i style="background:${a}"></i><div><b>${na}</b><br>${a} · 60 %</div></div><div class="sw"><i style="background:${b}"></i><div><b>${nb}</b><br>${b} · 30 %</div></div><div class="sw"><i style="background:${c}"></i><div><b>${nc}</b><br>${c} · 10 %</div></div>
+<div class="bar"><span style="flex:6;background:${a}"></span><span style="flex:3;background:${b};border-left:1px solid rgba(0,0,0,.15)"></span><span style="flex:1;background:${c}"></span></div></div></div></div>`)});
+</script></body></html>
