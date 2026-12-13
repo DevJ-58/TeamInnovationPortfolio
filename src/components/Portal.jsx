@@ -7,6 +7,7 @@ import { dimensionOf } from '../data/dimensions';
 import Glyph from './Glyph';
 import Fx from './Fx';
 import { fxOf, cover, reveal, arrive } from '../lib/transitions';
+import { layoutReady, markLayout } from '../lib/relayout';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -72,12 +73,19 @@ export default function Portal() {
       const old = document.querySelector('[data-dim]');
       navigate(to);
       await pageReady(d.id, old);
+      // tant que l'écran est couvert : images et polices prêtes, puis un seul calcul des positions
+      const main = document.querySelector(`[data-dim="${d.id}"]`);
+      await layoutReady(main);
       ScrollTrigger.refresh();
+      markLayout();
       const lenis = getLenis();
+      lenis?.resize(); // sinon Lenis borne le défilement à la hauteur de l'ancien monde
       const hash = to.split('#')[1];
       const target = hash && document.getElementById(hash);
       if (target) {
-        const y = target.getBoundingClientRect().top + window.scrollY;
+        // si la cible s'ouvre par une scène épinglée (chambre d'un projet), on arrive scène ouverte
+        const intro = ScrollTrigger.getAll().find((t) => t.pin && target.contains(t.pin));
+        const y = intro ? intro.end - 1 : target.getBoundingClientRect().top + window.scrollY;
         lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
       } else if (land === 'end') {
         // on revient juste avant la porte de fin du monde précédent
@@ -86,22 +94,26 @@ export default function Portal() {
         const yEnd = box ? box.getBoundingClientRect().top + window.scrollY - innerHeight * 0.85 : document.documentElement.scrollHeight;
         lenis ? lenis.scrollTo(yEnd, { immediate: true, force: true }) : scrollTo(0, yEnd);
       }
-      await wait(120);
+      // après le saut, les animations « scrub » rattraperaient leur retard sous nos yeux : on les pose
+      ScrollTrigger.update();
+      ScrollTrigger.getAll().forEach((t) => { const tw = t.getTween(); if (tw) tw.progress(1); });
+      await frame(); await frame();
 
-      // 3. Le nouveau monde s'ouvre, et arrive à sa façon
-      const main = document.querySelector(`[data-dim="${d.id}"]`);
+      // 3. Le nouveau monde s'ouvre, et arrive à sa façon.
+      // Si on arrive sur une scène épinglée (position fixe), on ne transforme pas la page :
+      // un transform sur un parent décrocherait la scène de l'écran pendant l'arrivée.
+      const pinned = ScrollTrigger.getAll().some((t) => t.pin && t.isActive);
       const a = arrive[d.id] || arrive.entree;
       const tl = gsap.timeline();
       tl.to(labels, { opacity: 0, y: -30, stagger: 0.03, duration: 0.4, ease: 'power3.in' }, 0);
       reveal(tl, pieces, kind, 0.15);
-      if (main) tl.fromTo(main, { ...a.from, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { ...a.to, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0.2);
+      if (main && !pinned) tl.fromTo(main, { ...a.from, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { ...a.to, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0.2);
       await tl;
       gsap.set(labels, { y: 0 });
       gsap.set(el, { visibility: 'hidden' });
       busy.current = false; setPortalBusy(false);
       setEntering(false);
       lenis?.start();
-      ScrollTrigger.refresh();
     });
   }, [navigate]);
 

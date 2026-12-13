@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { gsap, useGSAP, reduceMotion } from '../lib/gsap';
+import { gsap, ScrollTrigger, useGSAP, reduceMotion } from '../lib/gsap';
+import { getLenis } from '../lib/lenis';
 import { useEnter } from '../lib/useEnter';
 import { projects } from '../data/projects';
 import Next from '../components/Next';
@@ -96,7 +97,13 @@ export default function Projets() {
   useGSAP(() => {
     if (reduceMotion()) return;
     const q = gsap.utils.selector(root);
-    const pin = (trigger, end, scrub = 0.7) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger, start: 'top top', end, pin: true, scrub } });
+    // Les pins doivent être calculés dans l'ordre du document (intro 1, démo 1, intro 2…),
+    // sinon chaque chambre ignore la longueur des démos au-dessus d'elle et démarre trop tôt.
+    const order = q('.ch__intro, .ch__demo');
+    const pin = (trigger, end, scrub = 0.7) => {
+      const el = typeof trigger === 'string' ? q(trigger)[0] : trigger;
+      return gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end, pin: true, scrub, anticipatePin: 1, refreshPriority: 100 - order.indexOf(el) } });
+    };
 
     // Chaque chambre s'ouvre comme un portail : un disque qui grandit jusqu'à couvrir l'écran
     q('.ch').forEach((ch) => {
@@ -186,9 +193,15 @@ export default function Projets() {
     gsap.fromTo('.ap-vine__leaf', { scale: 0 }, { scale: 1, ease: 'back.out(2)', stagger: 0.1, scrollTrigger: { trigger: '.ch--allo', start: 'top 60%', end: 'bottom bottom', scrub: true } });
   }, { scope: root });
 
+  // l'index mène à la chambre déjà ouverte (fin de son intro), par Lenis : pas de défilement natif concurrent
   const go = (id) => (e) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById(id);
+    if (!el) return;
+    const intro = ScrollTrigger.getAll().find((t) => t.pin && el.contains(t.pin));
+    const y = intro ? intro.end - 1 : el.getBoundingClientRect().top + scrollY;
+    const l = getLenis();
+    l ? l.scrollTo(y, { duration: 1.8 }) : scrollTo({ top: y, behavior: 'smooth' });
   };
 
   return (
@@ -242,7 +255,7 @@ export default function Projets() {
             <div className="shot">
               <figure className="shot__frame">
                 <p className="shot__bar"><span /><span /><span /><b>santeai · assistant de diagnostic</b></p>
-                <img src={santeai.image} alt="Capture de l'interface de SanteAI" loading="lazy" />
+                <img src={santeai.image} alt="Capture de l'interface de SanteAI" width="1266" height="644" decoding="async" />
               </figure>
             </div>
           </Facts>
@@ -284,7 +297,7 @@ export default function Projets() {
           <Facts p={autodiag}>
             <figure className="gal gal--phones">
               {[[adRecord, "L'enregistrement"], [adResult, 'Une anomalie'], [adSain, 'Un moteur sain']].map(([src, c]) => (
-                <div className="gal__phone" key={c}><img src={src} alt={`AutoDiag Sonore : ${c.toLowerCase()}`} loading="lazy" /><span>{c}</span></div>
+                <div className="gal__phone" key={c}><img src={src} alt={`AutoDiag Sonore : ${c.toLowerCase()}`} width="600" height="1230" decoding="async" /><span>{c}</span></div>
               ))}
               <figcaption>L'interface web du projet, rendue depuis son code. Résultats de démonstration.</figcaption>
             </figure>
@@ -328,8 +341,8 @@ export default function Projets() {
           </section>
           <Facts p={kyc}>
             <figure className="gal gal--kyc">
-              <div className="gal__browser"><p className="shot__bar"><span /><span /><span /><b>agent kyc · démo</b></p><img src={kycDesk} alt="Agent KYC : l'écran de capture, avant d'activer la caméra" loading="lazy" /></div>
-              <div className="gal__phone"><img src={kycMob} alt="Agent KYC sur mobile" loading="lazy" /></div>
+              <div className="gal__browser"><p className="shot__bar"><span /><span /><span /><b>agent kyc · démo</b></p><img src={kycDesk} alt="Agent KYC : l'écran de capture, avant d'activer la caméra" width="1600" height="950" decoding="async" /></div>
+              <div className="gal__phone"><img src={kycMob} alt="Agent KYC sur mobile" width="600" height="1230" decoding="async" /></div>
               <figcaption>L'interface de l'agent, rendue depuis son code : la caméra à gauche, les contrôles à droite.</figcaption>
             </figure>
           </Facts>
@@ -383,8 +396,8 @@ export default function Projets() {
               <div><dt>≈ 96 %</dt><dd>de bons diagnostics sur le jeu de test</dd></div>
             </dl>
             <figure className="gal gal--reports">
-              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>diagnostic · 11 classes · 495 images de test</b></p><img src={alloDiag} alt="Rapport d'évaluation du modèle de diagnostic : précision par maladie" loading="lazy" /></div>
-              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>filtre de culture · 300 images de test</b></p><img src={alloFiltre} alt="Rapport d'évaluation du filtre de culture" loading="lazy" /></div>
+              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>diagnostic · 11 classes · 495 images de test</b></p><img src={alloDiag} alt="Rapport d'évaluation du modèle de diagnostic : précision par maladie" width="654" height="345" decoding="async" /></div>
+              <div className="gal__report"><p className="shot__bar"><span /><span /><span /><b>filtre de culture · 300 images de test</b></p><img src={alloFiltre} alt="Rapport d'évaluation du filtre de culture" width="716" height="256" decoding="async" /></div>
               <figcaption>Les rapports d'entraînement des deux modèles, tels que sortis par l'équipe.</figcaption>
             </figure>
           </Facts>

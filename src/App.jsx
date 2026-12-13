@@ -7,6 +7,8 @@ import Back from './components/Back';
 import Home from './pages/Home';
 import { syncThemeMeta } from './components/ThemeToggle';
 import { initLenis, getLenis } from './lib/lenis';
+import { watchLayout } from './lib/relayout';
+import { portalBusy } from './lib/portal';
 import { ScrollTrigger } from './lib/gsap';
 
 // Chaque dimension est un morceau à part : on ne charge que le monde visité
@@ -29,7 +31,7 @@ export default function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const l = initLenis(); syncThemeMeta();
+    const l = initLenis(); syncThemeMeta(); watchLayout();
     // arrivée directe dans un monde (hors entrée) : rien n'attend l'intro, on défile tout de suite
     if (location.pathname !== '/') l?.start();
     // les autres mondes se chargent en arrière-plan, pour que le portail ne les attende pas
@@ -41,7 +43,10 @@ export default function App() {
   useLayoutEffect(() => {
     const l = getLenis();
     l ? l.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0);
-    if (pathname !== '/') { document.body.classList.remove('is-loading'); l?.start(); }
+    if (pathname !== '/') document.body.classList.remove('is-loading');
+    // pendant une traversée, c'est le portail qui relance le défilement et recalcule (écran couvert)
+    if (portalBusy()) return;
+    if (pathname !== '/') l?.start();
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);
   }, [pathname]);
