@@ -17,7 +17,8 @@
       "group": "Backend",
       "items": [
         "PHP",
-        "Laravel"
+        "Laravel",
+        "django"
       ]
     },
     {
