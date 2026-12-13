@@ -32,15 +32,16 @@ export default function Portal() {
   const busy = useRef(false);
   const [dim, setDim] = useState(dimensionOf('/'));
   const [label, setLabel] = useState(null);
+  const [numLabel, setNum] = useState(dim.num);
 
   useEffect(() => {
-    setPortalHandler(async (to, { title, land } = {}) => {
+    setPortalHandler(async (to, { title, num, land, handoff = false } = {}) => {
       if (busy.current) return;
       if (to === location.pathname + location.hash) { getLenis()?.scrollTo(0, { duration: 1.4 }); return; }
       const d = dimensionOf(to);
       const el = ref.current;
       busy.current = true; setPortalBusy(true);
-      setDim(d); setLabel(title || d.name);
+      setDim(d); setLabel(title || d.name); setNum(num || d.num);
       getLenis()?.stop();
       setLandAtEnd(land === 'end');
 
@@ -58,14 +59,21 @@ export default function Portal() {
       const leaving = document.querySelector('[data-dim]');
       root.classList.add('portal-x');
       gsap.set(el, { visibility: 'visible' });
-      gsap.set(labels, { opacity: 0 });
+      if (!handoff) gsap.set(labels, { opacity: 0 });
       const out = gsap.timeline();
       if (leaving) {
         clipTween(out, leaving, 'frame', 1, 0.86, { duration: 0.6, ease: 'power3.inOut' }, 0);
         out.to(leaving, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 0.32);
       }
-      out.fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.7)
-        .fromTo(labels, { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.72);
+      if (handoff) {
+        // depuis une porte : le nom est déjà affiché au même endroit, on le reprend sans le rejouer
+        gsap.set(labels, { opacity: 1, yPercent: 0 });
+        gsap.set('.portal__glyph .glyph__line', { strokeDashoffset: 0 });
+        leaving?.querySelectorAll('.gate__in').forEach((g) => gsap.set(g, { opacity: 0 }));
+      } else {
+        out.fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.7)
+          .fromTo(labels, { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.72);
+      }
       await out;
 
       // 2. Traversée
@@ -127,7 +135,7 @@ export default function Portal() {
     <div className="portal" ref={ref} aria-hidden="true">
       <div className="portal__in">
         <Glyph name={dim.glyph} className="glyph portal__glyph" />
-        <p className="portal__num">Dimension {dim.num}</p>
+        <p className="portal__num">Dimension {numLabel}</p>
         <p className="portal__name">{label}</p>
       </div>
     </div>

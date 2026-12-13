@@ -20,6 +20,7 @@ const load = {
   projets: () => import('./pages/Projets'),
   contact: () => import('./pages/Contact'),
 };
+const Espace = lazy(() => import('./pages/Espace'));
 const Team = lazy(load.team);
 const Member = lazy(load.member);
 const Parcours = lazy(load.parcours);
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/projets" element={<Projets />} />
           <Route path="/projet" element={<Navigate to="/projets" replace />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/espace" element={<Espace />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>

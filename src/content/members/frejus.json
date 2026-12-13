@@ -1,0 +1,38 @@
+{
+  "quote": "Un bon design est invisible mais inoubliable.",
+  "bio": "Étudiant en génie logiciel et développeur web. L'amour de l'esthétique me permet de donner un éclat vif à mes interfaces. Je conçois des expériences modernes, intuitives et centrées sur l'utilisateur, avec une attention particulière portée aux détails. Designer de l'équipe.",
+  "skills": [
+    {
+      "group": "Frontend",
+      "items": [
+        "React",
+        "JavaScript",
+        "HTML/CSS",
+        "GSAP",
+        "Lenis",
+        "Bootstrap"
+      ]
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "PHP",
+        "Laravel"
+      ]
+    },
+    {
+      "group": "Design & outils",
+      "items": [
+        "Figma",
+        "Canva",
+        "Git / GitHub",
+        "VS Code"
+      ]
+    }
+  ],
+  "links": {
+    "portfolio": "https://devj-portfolio-v2.vercel.app/portfolio",
+    "github": "https://github.com/devJ-58",
+    "linkedin": "https://www.linkedin.com/in/frejus-kouadio-316238329"
+  }
+}

@@ -23,7 +23,7 @@ export default function Gate({ to, num, name, glyph, kicker = 'Continuez à desc
           if (s.progress < 0.6) fired = false;
           if (!fired && s.direction > 0 && s.progress > 0.96 && !portalBusy()) {
             fired = true;
-            portalTo(to, { title: name });
+            portalTo(to, { title: name, num, handoff: true }); // le nom est déjà à l'écran : le portail le reprend tel quel
           }
         },
       },

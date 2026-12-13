@@ -1,0 +1,34 @@
+{
+  "quote": "Le génie logiciel est une équation : logique + créativité = solutions innovantes.",
+  "bio": "Étudiante en informatique, option génie logiciel, curieuse et audacieuse. Je conçois des applications web et j'explore l'intelligence artificielle avec un objectif clair : créer des outils utiles, performants et accessibles à tous.",
+  "skills": [
+    {
+      "group": "Développement",
+      "items": [
+        "PHP",
+        "JavaScript",
+        "HTML/CSS"
+      ]
+    },
+    {
+      "group": "Données & IA",
+      "items": [
+        "MySQL",
+        "IA"
+      ]
+    },
+    {
+      "group": "Outils",
+      "items": [
+        "Git / GitHub",
+        "VS Code",
+        "Figma"
+      ]
+    }
+  ],
+  "links": {
+    "portfolio": "https://lysdev-portfolio.netlify.app",
+    "github": "https://github.com/LASME-YEBLE",
+    "linkedin": "https://www.linkedin.com/in/samuela-lasme-5b91763b9"
+  }
+}

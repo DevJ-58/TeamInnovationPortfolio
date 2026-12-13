@@ -1,0 +1,35 @@
+{
+  "quote": "Les données bien structurées sont la fondation de toute application performante.",
+  "bio": "Spécialisé en bases de données. Passionné par l'organisation et la structuration des données, je maîtrise les fondamentaux des systèmes de gestion de bases de données et je travaille à optimiser les performances des applications.",
+  "skills": [
+    {
+      "group": "Bases de données",
+      "items": [
+        "MySQL",
+        "Firebase",
+        "Modélisation",
+        "Optimisation"
+      ]
+    },
+    {
+      "group": "Développement",
+      "items": [
+        "PHP",
+        "HTML/CSS/JS"
+      ]
+    },
+    {
+      "group": "Outils",
+      "items": [
+        "Git / GitHub",
+        "VS Code",
+        "WAMP"
+      ]
+    }
+  ],
+  "links": {
+    "portfolio": "https://honorabledjeke.github.io/portfolio/",
+    "github": "https://github.com/david-dev225",
+    "linkedin": "https://www.linkedin.com/in/david-djek-ab431833b"
+  }
+}

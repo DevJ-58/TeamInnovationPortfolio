@@ -1,0 +1,41 @@
+{
+  "quote": "La technologie n'est pas juste un domaine d'étude, c'est un levier pour changer ma vie.",
+  "bio": "Passionné de technologies, curieux de tout ce que l'innovation peut offrir. Pour moi, la tech est un levier pour changer ma vie, apprendre chaque jour et construire quelque chose qui me dépasse. J'explore, j'expérimente, je me forme, avec l'envie de transformer cette passion en métier, en impact, en avenir.",
+  "skills": [
+    {
+      "group": "Langages & frameworks",
+      "items": [
+        "Python",
+        "JavaScript",
+        "PHP",
+        "Django",
+        "Laravel",
+        "HTML/CSS"
+      ]
+    },
+    {
+      "group": "Données & architecture",
+      "items": [
+        "MySQL",
+        "API REST",
+        "MVC / MVT",
+        "MERISE"
+      ]
+    },
+    {
+      "group": "Outils",
+      "items": [
+        "Git / GitHub",
+        "Linux",
+        "Google Cloud",
+        "Postman",
+        "VS Code"
+      ]
+    }
+  ],
+  "links": {
+    "portfolio": "https://keuwemichael.netlify.app/",
+    "github": "https://github.com/TermuxDev",
+    "linkedin": "https://www.linkedin.com/in/keuwe-micka%C3%ABl-diomand%C3%A9-a17387392/"
+  }
+}

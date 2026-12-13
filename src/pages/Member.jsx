@@ -1,5 +1,6 @@
-import { useRef } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { useCallback, useRef } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router';
+import { useKnock } from '../lib/space';
 import { gsap, useGSAP, reduceMotion } from '../lib/gsap';
 import { useEnter } from '../lib/useEnter';
 import { team, getMember, indexOf } from '../data/team';
@@ -28,6 +29,10 @@ function Member({ id }) {
   const root = useRef(null);
   const i = indexOf(id);
   const next = team[i + 1]; // après le dernier membre, le voyage reprend
+  const head = useRef(null);
+  const navigate = useNavigate();
+  // la porte de son espace : Ctrl + sa combinaison, ou son chemin sur mobile (vérifiés côté serveur)
+  useKnock(id, head, useCallback(() => navigate('/espace'), [navigate]));
 
   useEnter(root, (tl) => {
     tl.fromTo('.me__photo', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, 0)
@@ -64,7 +69,7 @@ function Member({ id }) {
     <>
     <WorldBg kind={m.domain.bg} />
     <main className="dim dim--member" ref={root} data-dim="equipe">
-      <header className="dim-head me-head">
+      <header className="dim-head me-head" ref={head}>
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
         <figure className={`me__photo me__photo--${id}`}>
           <img src={photo(id === 'frejus' ? 'frejus-alt' : id, 'n')} alt={m.name} width="640" height="800" />

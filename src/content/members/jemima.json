@@ -1,0 +1,32 @@
+{
+  "quote": "Je ne recule devant aucun défi, car chaque ligne de code est une victoire sur l’inconnu.",
+  "bio": "Étudiante curieuse et motivée, toujours prête à relever de nouveaux défis dans le numérique. Je m'investis dans mes projets académiques et personnels avec l'objectif de devenir une développeuse back-end compétente, avec un intérêt croissant pour l'IA et la cybersécurité.",
+  "skills": [
+    {
+      "group": "Développement",
+      "items": [
+        "PHP",
+        "MySQL",
+        "HTML/CSS/JS"
+      ]
+    },
+    {
+      "group": "Centres d’intérêt",
+      "items": [
+        "IA",
+        "Cybersécurité"
+      ]
+    },
+    {
+      "group": "Outils",
+      "items": [
+        "Git / GitHub",
+        "VS Code"
+      ]
+    }
+  ],
+  "links": {
+    "github": "https://github.com/JemimaNguess",
+    "linkedin": "https://www.linkedin.com/in/jemima-n-guessan-68a88b368"
+  }
+}
