@@ -21,6 +21,7 @@
   --line: rgb(233 234 230 / 0.14);
   --muted: rgb(233 234 230 / 0.62);
   --grid: rgb(123 97 255 / 0.35);
+  --base: var(--ardoise); --base-fg: var(--pierre);
   color-scheme: dark;
 }
 [data-theme='light'] {
@@ -30,6 +31,7 @@
   --line: rgb(28 36 48 / 0.14);
   --muted: rgb(28 36 48 / 0.64);
   --grid: rgb(123 97 255 / 0.4);
+  --base: var(--pierre); --base-fg: var(--ardoise);
   color-scheme: light;
 }
 
@@ -393,14 +395,20 @@ body.is-loading .dock { translate: -50% 20px; }
    ========================================================= */
 .portal {
   position: fixed; inset: 0; z-index: 150; visibility: hidden;
-  display: grid; place-items: center; pointer-events: none; color: var(--pierre);
+  display: grid; place-items: center; pointer-events: none; color: var(--base-fg);
 }
+/* Pendant la traversée : fond neutre du thème, la nouvelle page attend sa découpe, le fond de monde s'efface */
+html.portal-x { background: var(--base); }
+html.portal-x body { background: transparent; }
+html.portal-x [data-dim] { clip-path: circle(0px at 50% 50%); }
+.world-bg { transition: opacity 0.5s; }
+html.portal-x .world-bg { opacity: 0; }
 .portal__in, .gate__in { position: relative; z-index: 2; }
 .portal__in { display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 0 var(--pad); }
-.portal__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--pierre); }
+.portal__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--base-fg); }
 .portal__glyph .glyph__line { stroke-width: 3; }
 .portal__glyph .glyph__node { fill: var(--violet); }
-.portal__glyph .glyph__dot { fill: var(--ardoise); }
+.portal__glyph .glyph__dot { fill: var(--violet); }
 .portal__num { margin: 0; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
 .portal__name {
   margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9;
@@ -448,35 +456,11 @@ body.is-loading .dock { translate: -50% 20px; }
 .gate__track { stroke: var(--line); }
 .gate__arc { stroke: var(--accent); stroke-dasharray: 1; stroke-linecap: round; }
 /* Les pièces des transitions (une forme par monde) */
-.fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.fx__p { position: absolute; display: block; background: var(--violet); will-change: transform; }
-.fx--c-ardoise .fx__p { background: var(--ardoise); }
-[data-theme='dark'] .fx--c-ink .fx__p { background: var(--pierre); }
-[data-theme='light'] .fx--c-ink .fx__p { background: var(--ardoise); }
-[data-theme='dark'] .fx--c-ink ~ .portal__in, [data-theme='dark'] .fx--c-ink ~ .gate__in { color: var(--ardoise); }
-[data-theme='dark'] .fx--c-ink ~ * .glyph__node { fill: var(--pierre); }
-.fx--iris .fx__p { left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%; transform: scale(0); }
-.fx--orbit .fx__p { left: var(--x); top: var(--y); width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; border-radius: 50%; transform: scale(0); }
-.fx--orbit .fx__p:nth-child(1) { --x: 50%; --y: 18%; }
-.fx--orbit .fx__p:nth-child(2) { --x: 82%; --y: 40%; }
-.fx--orbit .fx__p:nth-child(3) { --x: 70%; --y: 82%; }
-.fx--orbit .fx__p:nth-child(4) { --x: 30%; --y: 82%; }
-.fx--orbit .fx__p:nth-child(5) { --x: 18%; --y: 40%; }
-.fx--road .fx__p { left: 0; width: 100%; height: calc(100% / 6 + 1px); transform: scaleX(0); }
-.fx--road .fx__p:nth-child(1) { top: 0; } .fx--road .fx__p:nth-child(2) { top: calc(100% / 6); }
-.fx--road .fx__p:nth-child(3) { top: calc(200% / 6); } .fx--road .fx__p:nth-child(4) { top: calc(300% / 6); }
-.fx--road .fx__p:nth-child(5) { top: calc(400% / 6); } .fx--road .fx__p:nth-child(6) { top: calc(500% / 6); }
-.fx--podium .fx__p { top: 0; height: 100%; width: calc(20% + 1px); transform: scaleY(0); }
-.fx--podium .fx__p:nth-child(1) { left: 0; } .fx--podium .fx__p:nth-child(2) { left: 20%; }
-.fx--podium .fx__p:nth-child(3) { left: 40%; } .fx--podium .fx__p:nth-child(4) { left: 60%; } .fx--podium .fx__p:nth-child(5) { left: 80%; }
-.fx--grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); }
-.fx--grid .fx__p { position: static; transform: scale(0); }
-.fx--curl .fx__p { left: 50%; top: 50%; width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; transform: translate(110vmax, 110vmax) rotate(45deg); }
 .gate__in { position: absolute; display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 0 var(--pad); }
-.gate__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--pierre); }
+.gate__glyph { width: clamp(90px, 12vw, 160px); height: auto; color: var(--fg); }
 .gate__glyph .glyph__line { stroke-width: 3; }
-.gate__glyph .glyph__node { fill: var(--violet); }
-.gate__glyph .glyph__dot { fill: var(--ardoise); }
+.gate__glyph .glyph__node { fill: var(--accent); }
+.gate__glyph .glyph__dot { fill: var(--accent); }
 .gate__hint { position: absolute; bottom: 7.5rem; left: 0; right: 0; text-align: center; padding: 0 var(--pad); }
 .gate__kicker { margin: 0 0 0.6rem; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 .gate__to { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; }
@@ -523,6 +507,3 @@ body.is-loading .dock { translate: -50% 20px; }
 /* Fond vivant des mondes */
 .world-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
 .dim { z-index: 1; }
-@media (orientation: portrait) {
-  .fx--grid { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(8, 1fr); }
-}

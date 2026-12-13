@@ -30,8 +30,8 @@ function Member({ id }) {
   const next = team[i + 1]; // après le dernier membre, le voyage reprend
 
   useEnter(root, (tl) => {
-    tl.from('.me__photo', { clipPath: 'circle(0% at 50% 50%)', duration: 1.6, ease: 'expo.inOut' }, 0)
-      .from('.me__photo img', { scale: 1.3, duration: 2, ease: 'expo.out' }, 0.2)
+    tl.fromTo('.me__photo', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, 0)
+      .fromTo('.me__photo img', { scale: 1.18 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.1)
       .from('.me__chip', { opacity: 0, y: 20, stagger: 0.06, duration: 0.8 }, 0.6);
   });
 
@@ -49,7 +49,8 @@ function Member({ id }) {
         scrollTrigger: { trigger: '.lab', start: 'top bottom', end: 'bottom top', scrub: true },
       });
     });
-    gsap.fromTo('.me__photo img', { yPercent: 0 }, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.me-head', start: 'top top', end: 'bottom top', scrub: true } });
+    // en quittant l'en-tête, la photo recule doucement (sans rogner le visage)
+    gsap.fromTo('.me__photo img', { scale: 1 }, { scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.me-head', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.utils.toArray('.reveal').forEach((el) => {
       gsap.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' } });
     });
@@ -65,8 +66,9 @@ function Member({ id }) {
     <main className="dim dim--member" ref={root} data-dim="equipe">
       <header className="dim-head me-head">
         <p className="dim-head__coord">Membre 0{i + 1} / 05<br />{m.role}</p>
-        <figure className="me__photo">
-          <img src={photo(id === 'frejus' ? 'frejus-alt' : id, 'a')} alt={m.name} />
+        <figure className={`me__photo me__photo--${id}`}>
+          <img src={photo(id === 'frejus' ? 'frejus-alt' : id, 'n')} alt={m.name} width="640" height="800" />
+          <span className="me__blur" aria-hidden="true"><i /><i /><i /></span>
         </figure>
         <h1 className="dim-head__title me__name">
           <span className="mask"><span>{m.first}</span></span>

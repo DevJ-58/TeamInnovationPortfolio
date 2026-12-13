@@ -5,8 +5,7 @@ import { setPortalHandler, setEntering, setPortalBusy, setLandAtEnd } from '../l
 import { getLenis } from '../lib/lenis';
 import { dimensionOf } from '../data/dimensions';
 import Glyph from './Glyph';
-import Fx from './Fx';
-import { fxOf, cover, reveal, arrive } from '../lib/transitions';
+import { shapeOf, clipTween } from '../lib/transitions';
 import { layoutReady, markLayout } from '../lib/relayout';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -33,16 +32,15 @@ export default function Portal() {
   const busy = useRef(false);
   const [dim, setDim] = useState(dimensionOf('/'));
   const [label, setLabel] = useState(null);
-  const [from, setFrom] = useState('entree');
 
   useEffect(() => {
-    setPortalHandler(async (to, { x, y, title, covered = false, land } = {}) => {
+    setPortalHandler(async (to, { title, land } = {}) => {
       if (busy.current) return;
       if (to === location.pathname + location.hash) { getLenis()?.scrollTo(0, { duration: 1.4 }); return; }
       const d = dimensionOf(to);
       const el = ref.current;
       busy.current = true; setPortalBusy(true);
-      setDim(d); setLabel(title || d.name); setFrom(dimensionOf(location.pathname).id);
+      setDim(d); setLabel(title || d.name);
       getLenis()?.stop();
       setLandAtEnd(land === 'end');
 
@@ -53,20 +51,22 @@ export default function Portal() {
         return;
       }
 
-      // 1. Le monde visé ferme l'écran à sa manière
-      await frame(); await frame();
-      const { kind } = fxOf(d.id);
-      const pieces = el.querySelectorAll('.fx__p');
+      // 1. Le monde quitté se replie en carte, puis s'efface sur le fond neutre ; le nom du monde suivant apparaît
+      await frame();
+      const root = document.documentElement;
       const labels = el.querySelectorAll('.portal__in > *');
+      const leaving = document.querySelector('[data-dim]');
+      root.classList.add('portal-x');
       gsap.set(el, { visibility: 'visible' });
-      if (covered) {
-        cover(gsap.timeline({ paused: true }), pieces, kind).progress(1);
-        gsap.set(labels, { opacity: 1, yPercent: 0, scale: 1 });
-      } else {
-        await cover(gsap.timeline(), pieces, kind)
-          .fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power3.inOut' }, 0.35)
-          .fromTo(labels, { yPercent: 60, opacity: 0, scale: 1 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.4);
+      gsap.set(labels, { opacity: 0 });
+      const out = gsap.timeline();
+      if (leaving) {
+        clipTween(out, leaving, 'frame', 1, 0.86, { duration: 0.6, ease: 'power3.inOut' }, 0);
+        out.to(leaving, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 0.32);
       }
+      out.fromTo('.portal__glyph .glyph__line', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power3.inOut' }, 0.7)
+        .fromTo(labels, { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.72);
+      await out;
 
       // 2. Traversée
       setEntering(true);
@@ -99,17 +99,18 @@ export default function Portal() {
       ScrollTrigger.getAll().forEach((t) => { const tw = t.getTween(); if (tw) tw.progress(1); });
       await frame(); await frame();
 
-      // 3. Le nouveau monde s'ouvre, et arrive à sa façon.
-      // Si on arrive sur une scène épinglée (position fixe), on ne transforme pas la page :
-      // un transform sur un parent décrocherait la scène de l'écran pendant l'arrivée.
-      const pinned = ScrollTrigger.getAll().some((t) => t.pin && t.isActive);
-      const a = arrive[d.id] || arrive.entree;
+      // 3. Le nouveau monde s'ouvre dans sa forme
       const tl = gsap.timeline();
-      tl.to(labels, { opacity: 0, y: -30, stagger: 0.03, duration: 0.4, ease: 'power3.in' }, 0);
-      reveal(tl, pieces, kind, 0.15);
-      if (main && !pinned) tl.fromTo(main, { ...a.from, transformOrigin: `50% ${window.scrollY + innerHeight / 2}px` }, { ...a.to, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0.2);
+      tl.to(labels, { opacity: 0, yPercent: -40, stagger: 0.03, duration: 0.4, ease: 'power3.in' }, 0);
+      if (main) {
+        main.style.clipPath = 'circle(0px at 50% 50%)';
+        gsap.set(main, { opacity: 1 });
+        clipTween(tl, main, shapeOf(d.id), 0, 1, { duration: 1.15, ease: 'expo.inOut' }, 0.25);
+      }
       await tl;
-      gsap.set(labels, { y: 0 });
+      if (main) main.style.clipPath = '';
+      root.classList.remove('portal-x');
+      gsap.set(labels, { yPercent: 0 });
       gsap.set(el, { visibility: 'hidden' });
       busy.current = false; setPortalBusy(false);
       setEntering(false);
@@ -123,8 +124,7 @@ export default function Portal() {
   }, [pathname]);
 
   return (
-    <div className={`portal portal--${fxOf(dim.id).kind}`} ref={ref} aria-hidden="true">
-      <Fx to={dim.id} from={from} />
+    <div className="portal" ref={ref} aria-hidden="true">
       <div className="portal__in">
         <Glyph name={dim.glyph} className="glyph portal__glyph" />
         <p className="portal__num">Dimension {dim.num}</p>

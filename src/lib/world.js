@@ -10,6 +10,7 @@ import {
   PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, TubeGeometry,
   CatmullRomCurve3, SphereGeometry, RingGeometry, Raycaster, DoubleSide, LinearFilter,
 } from 'three';
+import { photo } from '../data/photos';
 
 const PAL = {
   dark: { bg: '#1C2430', fg: '#E9EAE6', accent: '#7B61FF', panel: '#E9EAE6', ink: '#1C2430', line: 'rgba(233,234,230,0.55)' },
@@ -21,21 +22,21 @@ const BODY = '"Inter Variable", system-ui, sans-serif';
 /* ---------- Contenu des fragments ---------- */
 const FRAGMENTS = [
   { k: 'word', t: 'Idée', s: '01 · le début' },
-  { k: 'member', t: 'Mickael', s: 'Lead · DevOps' },
+  { k: 'member', id: 'mickael', t: 'Mickael', s: 'Lead · DevOps' },
   { k: 'code', t: "const idee = 'réelle';" },
   { k: 'event', t: 'Abihack', s: 'Abidjan · 2025' },
   { k: 'word', t: 'Prototype', s: '48 heures' },
-  { k: 'member', t: 'Frejus', s: 'Frontend · Design' },
+  { k: 'member', id: 'frejus', t: 'Frejus', s: 'Frontend · Design' },
   { k: 'word', t: 'Code', s: 'chaque nuit' },
   { k: 'win', t: 'Aduti', s: 'Vainqueurs · 2026' },
-  { k: 'member', t: 'Jemima', s: 'Backend' },
+  { k: 'member', id: 'jemima', t: 'Jemima', s: 'Backend' },
   { k: 'code', t: 'git push origin main' },
   { k: 'word', t: 'IA', s: 'au service du réel' },
   { k: 'event', t: 'Vibeathon', s: 'Abidjan · 2026' },
-  { k: 'member', t: 'David', s: 'Backend · Données' },
+  { k: 'member', id: 'david', t: 'David', s: 'Backend · Données' },
   { k: 'word', t: 'Pitch', s: '5 minutes' },
   { k: 'project', t: 'SanteAI', s: 'Projet' },
-  { k: 'member', t: 'Samuela', s: 'Backend · IA' },
+  { k: 'member', id: 'samuela', t: 'Samuela', s: 'Backend · IA' },
   { k: 'code', t: 'while (!gagne) essayer();' },
   { k: 'event', t: 'Clapay', s: 'Hackathon' },
   { k: 'word', t: 'Design', s: 'le détail' },
@@ -45,7 +46,20 @@ const FRAGMENTS = [
   { k: 'word', t: 'Itérer', s: 'encore' },
 ];
 
-const SIZE = { word: [5.2, 3], member: [3, 3.9], code: [5.6, 1.1], event: [4.4, 2.9], win: [4.8, 3.2], project: [4.6, 2.9] };
+const SIZE = { word: [5.2, 3], member: [3, 4.3], code: [5.6, 1.1], event: [4.4, 2.9], win: [4.8, 3.2], project: [4.6, 2.9] };
+
+/* Les portraits des cartes « membre » : chargés une fois, dessinés dès qu'ils sont prêts */
+const PORTRAITS = {};
+function loadPortraits() {
+  return Promise.all(FRAGMENTS.filter((f) => f.id).map((f) => new Promise((res) => {
+    if (PORTRAITS[f.id]) return res();
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { PORTRAITS[f.id] = img; res(); };
+    img.onerror = () => res();
+    img.src = photo(f.id, 'n');
+  })));
+}
 
 /* Aléatoire reproductible */
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
@@ -87,6 +101,34 @@ function drawFragment(f, pal) {
     return c;
   }
 
+  // la carte d'un membre : son portrait, son rôle, son prénom
+  if (f.k === 'member') {
+    const ph = H * 0.64, img = PORTRAITS[f.id];
+    x.save();
+    roundRect(x, pad * 0.6, pad * 0.6, W - pad * 1.2, ph, R * 0.7);
+    x.clip();
+    x.fillStyle = pal.accent; x.fillRect(0, 0, W, H);
+    if (img) {
+      const bw = W - pad * 1.2, k = Math.max(bw / img.width, ph / img.height);
+      const dw = img.width * k, dh = img.height * k;
+      x.drawImage(img, pad * 0.6 + (bw - dw) / 2, pad * 0.6 + Math.min(0, (ph - dh) * 0.15), dw, dh);
+    }
+    x.restore();
+    x.fillStyle = pal.accent;
+    x.beginPath(); x.arc(W - pad * 1.5, pad * 1.5, W * 0.035, 0, Math.PI * 2); x.fill();
+    x.fillStyle = sub;
+    x.font = `600 ${W * 0.042}px ${BODY}`;
+    x.letterSpacing = `${W * 0.004}px`;
+    x.fillText((f.s || '').toUpperCase(), pad, pad * 0.6 + ph + W * 0.1);
+    x.letterSpacing = '0px';
+    x.fillStyle = fg;
+    let size = W * 0.2;
+    x.font = `800 ${size}px ${DISPLAY}`;
+    while (x.measureText(f.t).width > W - pad * 2 && size > 40) { size *= 0.94; x.font = `800 ${size}px ${DISPLAY}`; }
+    x.fillText(f.t, pad - size * 0.04, H - pad * 0.9);
+    return c;
+  }
+
   // petite étiquette en haut
   x.fillStyle = sub;
   x.font = `600 ${W * 0.034}px ${BODY}`;
@@ -101,11 +143,6 @@ function drawFragment(f, pal) {
   while (x.measureText(f.t).width > W - pad * 2 && size > 40) { size *= 0.94; x.font = `800 ${size}px ${DISPLAY}`; }
   x.fillText(f.t, pad - size * 0.04, H - pad);
 
-  // pastille du logo sur les membres
-  if (f.k === 'member') {
-    x.fillStyle = pal.accent;
-    x.beginPath(); x.arc(W - pad - W * 0.03, pad + W * 0.018, W * 0.03, 0, Math.PI * 2); x.fill();
-  }
   return c;
 }
 
@@ -159,6 +196,8 @@ export class World {
     this.build();
     this.resize();
     this.applyTheme(this.theme);
+    // les portraits arrivent : on redessine les cartes des membres
+    loadPortraits().then(() => { if (!this.disposed) this.applyTheme(this.theme); });
 
     this._onResize = () => this.resize();
     addEventListener('resize', this._onResize);
@@ -292,6 +331,7 @@ export class World {
   render() { this.renderer.render(this.scene, this.camera); }
 
   dispose() {
+    this.disposed = true;
     this.stop();
     removeEventListener('resize', this._onResize);
     this._observer.disconnect();

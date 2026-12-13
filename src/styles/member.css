@@ -1,15 +1,24 @@
 /* =========================================================
    LE MONDE D'UN MEMBRE
    ========================================================= */
-.me-head { justify-content: flex-end; }
+.me-head { justify-content: flex-end; padding-bottom: 8rem; }
+.me-head .dim-head__coord { left: var(--pad); right: auto; text-align: left; z-index: 2; }
+/* La photo en fond : toute la moitié droite, le visage entier ; le bas se floute pour accueillir le texte */
 .me__photo {
-  position: absolute; right: var(--pad); top: 6rem; bottom: 8.5rem; margin: 0;
-  width: min(40vw, 560px); border-radius: 999px 999px 28px 28px; overflow: hidden; background: var(--ardoise);
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(54vw, 100vh * 0.86, 100svh * 0.86); margin: 0; overflow: hidden;
+  background: var(--ardoise);
 }
-.me__photo img { width: 100%; height: 115%; object-fit: cover; object-position: 50% 15%; }
-.me__name { position: relative; z-index: 2; font-size: clamp(4.5rem, 19vw, 24rem); color: var(--accent); line-height: 0.8; }
+.me__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; transform-origin: 50% 30%; }
+.me__photo--mickael img { object-position: 50% 0%; }
+.me__photo--samuela img, .me__photo--jemima img { object-position: 50% 8%; }
+.me__blur { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; pointer-events: none; }
+.me__blur i { position: absolute; inset: 0; }
+.me__blur i:nth-child(1) { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); mask-image: linear-gradient(to bottom, transparent 0%, #000 35%); }
+.me__blur i:nth-child(2) { backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); mask-image: linear-gradient(to bottom, transparent 30%, #000 65%); }
+.me__blur i:nth-child(3) { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); mask-image: linear-gradient(to bottom, transparent 55%, #000 90%); }
+.me__name { position: relative; z-index: 2; font-size: clamp(4.5rem, 17vw, 22rem); color: var(--accent); line-height: 0.8; }
 .me__name .mask > span { padding-right: 0.05em; }
-.me__chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 3vh; }
+.me__chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 3vh; max-width: 60rem; }
 .me__chip { padding: 0.7rem 1.2rem; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; }
 .me__chip--accent { background: var(--fg); color: var(--bg); box-shadow: none; }
 
@@ -83,8 +92,12 @@
 .me__nextlink:hover .next__name { color: var(--accent); }
 
 @media (max-width: 900px) {
-  .me__photo { left: var(--pad); right: var(--pad); width: auto; top: 9rem; bottom: 40vh; }
-  .me__name { font-size: 22vw; }
+  .me-head { padding-bottom: 7.5rem; }
+  .me-head .dim-head__coord { display: none; }
+  .me__photo { left: 0; width: auto; bottom: auto; height: 80svh; }
+  .me__blur { height: 55%; }
+  .me__name { font-size: 23vw; }
+  .me__chip { padding: 0.55rem 0.95rem; font-size: 0.85rem; }
   .me__cards { grid-template-columns: 1fr; }
   .lab__track { padding-left: 46vw; }
   .lab__item { font-size: 11vw; }

@@ -1,70 +1,56 @@
 /**
- * Chaque monde a sa propre façon de s'ouvrir.
- *  - entrée    : un iris, un seul cercle
- *  - équipe    : cinq cercles, un par membre, qui grandissent l'un après l'autre
- *  - parcours  : des bandes qui défilent comme une route
- *  - victoire  : cinq colonnes qui montent, comme un podium (en ardoise, le monde est violet)
- *  - projets   : une grille de tuiles, du centre vers les bords
- *  - contact   : un grand pan en diagonale, comme un trait de stylo
- * `cover` ferme l'écran, `reveal` l'ouvre sur le nouveau monde.
- * Toujours des fromTo : utilisables en défilement (scrub) comme en lecture.
+ * Passage entre mondes : aucune couleur ne monte comme un rideau.
+ * C'est la page elle-même qui se découpe (clip-path) sur le fond neutre du thème :
+ * le monde quitté se replie en carte puis s'efface, le monde rejoint s'ouvre dans sa forme.
+ *
+ *  entrée   : un iris, depuis le centre
+ *  équipe   : une carte qui monte du bas
+ *  parcours : une bande qui avance depuis la droite, comme une route
+ *  victoire : un cercle, depuis le trophée
+ *  projets  : un cadre qui s'agrandit depuis le centre
+ *  contact  : un pan qui glisse depuis la gauche
+ *
+ * clip-path plutôt que transform : les scènes épinglées (position fixe) restent en place.
  */
-export const FX = {
-  entree: { kind: 'iris', n: 1 },
-  equipe: { kind: 'orbit', n: 5 },
-  parcours: { kind: 'road', n: 6 },
-  victoire: { kind: 'podium', n: 5 },
-  projets: { kind: 'grid', n: 40 },
-  contact: { kind: 'curl', n: 1 },
+const lerp = (a, b, p) => a + (b - a) * p;
+const R = 28; // arrondi de la carte
+
+export const SHAPES = {
+  entree: 'iris',
+  equipe: 'rise',
+  parcours: 'road',
+  victoire: 'medal',
+  projets: 'frame',
+  contact: 'slide',
 };
+export const shapeOf = (id) => SHAPES[id] || 'iris';
 
-export const fxOf = (id) => FX[id] || FX.entree;
-
-/** La couleur des pièces doit trancher avec le monde qu'on quitte ET celui qu'on rejoint. */
-export const fxColor = (from, to) => (to === 'victoire' ? 'ink' : from === 'victoire' ? 'ardoise' : 'violet');
-
-export function cover(tl, pieces, kind, at = 0) {
-  const p = pieces;
+/** La découpe de `el` pour une ouverture p (0 = fermé, 1 = plein écran), en coordonnées de l'écran. */
+export function clipAt(el, kind, p) {
+  const r = el.getBoundingClientRect();
+  const W = innerWidth, H = innerHeight, top = -r.top, bh = r.height, bw = r.width;
+  const rect = (x0, y0, x1, y1, rad) =>
+    `inset(${top + y0}px ${bw - x1}px ${bh - (top + y1)}px ${x0}px round ${rad}px)`;
+  const q = 1 - p, m = Math.min(W, H) * 0.04 * q, rad = R * q;
   switch (kind) {
-    case 'orbit':
-      return tl.fromTo(p, { scale: 0 }, { scale: 1, duration: 0.7, stagger: 0.08, ease: 'power3.in' }, at);
-    case 'road':
-      return tl.fromTo(p, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.6, stagger: 0.06, ease: 'power3.inOut' }, at);
-    case 'podium':
-      return tl.fromTo(p, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.65, stagger: { each: 0.08, from: 'center' }, ease: 'power3.inOut' }, at);
-    case 'grid':
-      return tl.fromTo(p, { scale: 0 }, { scale: 1.04, duration: 0.45, stagger: { each: 0.012, grid: 'auto', from: 'center' }, ease: 'power2.inOut' }, at);
-    case 'curl':
-      return tl.fromTo(p, { x: '110vmax', y: '110vmax', rotation: 45 }, { x: 0, y: 0, rotation: 45, duration: 0.9, ease: 'power3.inOut' }, at);
-    default:
-      return tl.fromTo(p, { scale: 0 }, { scale: 1, duration: 0.9, ease: 'power3.inOut' }, at);
+    case 'rise': return rect(m, lerp(H, 0, p) + m * 0.5, W - m, H - m, rad);
+    case 'road': return rect(lerp(W, 0, p), m, W, H - m, rad);
+    case 'slide': return rect(0, m, lerp(0, W, p), H - m, rad);
+    case 'frame': {
+      const w = W * p, h = H * p;
+      return rect((W - w) / 2 + m, (H - h) / 2 + m, (W + w) / 2 - m, (H + h) / 2 - m, rad);
+    }
+    case 'medal': return `circle(${Math.hypot(W, H) * 0.62 * p}px at 50% ${top + H * 0.42}px)`;
+    default: return `circle(${Math.hypot(W, H) * 0.55 * p}px at 50% ${top + H * 0.5}px)`;
   }
 }
 
-export function reveal(tl, pieces, kind, at = 0) {
-  const p = pieces;
-  switch (kind) {
-    case 'orbit':
-      return tl.fromTo(p, { scale: 1 }, { scale: 0, duration: 0.9, stagger: { each: 0.08, from: 'end' }, ease: 'expo.inOut' }, at);
-    case 'road':
-      return tl.fromTo(p, { scaleX: 1, transformOrigin: '100% 50%' }, { scaleX: 0, duration: 0.8, stagger: 0.06, ease: 'expo.inOut' }, at);
-    case 'podium':
-      return tl.fromTo(p, { scaleY: 1, transformOrigin: '50% 0%' }, { scaleY: 0, duration: 0.85, stagger: { each: 0.08, from: 'edges' }, ease: 'expo.inOut' }, at);
-    case 'grid':
-      return tl.fromTo(p, { scale: 1.04 }, { scale: 0, duration: 0.55, stagger: { each: 0.014, grid: 'auto', from: 'random' }, ease: 'power2.inOut' }, at);
-    case 'curl':
-      return tl.fromTo(p, { x: 0, y: 0, rotation: 45 }, { x: '-110vmax', y: '-110vmax', rotation: 45, duration: 1.1, ease: 'expo.inOut' }, at);
-    default:
-      return tl.fromTo(p, { scale: 1 }, { scale: 0, duration: 1.1, ease: 'expo.inOut' }, at);
-  }
+/** Anime la découpe de `el` de p0 à p1, dans un timeline. */
+export function clipTween(tl, el, kind, p0, p1, vars, at) {
+  const o = { p: p0 };
+  return tl.fromTo(o, { p: p0 }, {
+    p: p1, ...vars,
+    onStart: () => { el.style.clipPath = clipAt(el, kind, p0); },
+    onUpdate: () => { el.style.clipPath = clipAt(el, kind, o.p); },
+  }, at);
 }
-
-/* Le monde qui arrive bouge aussi, chacun à sa manière */
-export const arrive = {
-  entree: { from: { scale: 1.12 }, to: { scale: 1 } },
-  equipe: { from: { scale: 0.92 }, to: { scale: 1 } },
-  parcours: { from: { x: '8vw' }, to: { x: 0 } },
-  victoire: { from: { y: '12vh' }, to: { y: 0 } },
-  projets: { from: { scale: 1.06, rotate: 1.5 }, to: { scale: 1, rotate: 0 } },
-  contact: { from: { x: '-5vw', y: '-5vh' }, to: { x: 0, y: 0 } },
-};
